@@ -1,0 +1,53 @@
+# Running and reproducing on Cloudburst (or BigPurple)
+
+Development happens on BigPurple. Cloudburst is the reproducibility target, since every teammate can reach it.
+All jobs run on CPUs, and everything also runs on a laptop; the cluster only parallelizes the simulation grid.
+
+## Setup on a login node
+
+```bash
+git clone https://github.com/gabeschulman-nyu/ot-causal-transport && cd ot-causal-transport
+curl -LsSf https://astral.sh/uv/install.sh | sh      # if uv is not installed
+uv sync --frozen --extra neural                      # pinned environment, with CPU PyTorch for the neural maps
+make test                                            # about a minute
+export OT_DATA_DIR=/path/to/shared/data              # optional: keep the data outside the repo
+```
+
+## Submitting jobs
+
+One template, `slurm/run.sbatch`, runs any script in the repo. The token `{task}` in its arguments is replaced by
+the array index. Partition and account go on the command line (or in `SBATCH_PARTITION` and `SBATCH_ACCOUNT`), so
+the same file works on both clusters. Logs go to `slurm/`, and every run writes its git commit to
+`run_metadata*.json`.
+
+```bash
+export SBATCH_PARTITION=<partition>
+sbatch --array=0-179 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}
+```
+
+Before results from a commit are reported, run the reproducibility check on Cloudburst. It runs the tests and the
+smoke run (log in `slurm/ot-smoke-<job>.out`).
+
+```bash
+git pull && make cluster-check
+```
+
+GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
+
+## Reproducing each result folder
+
+Each folder in `results/` was produced by the commands below, at the commit recorded in its metadata. The
+commands for earlier studies are in this file in `gabeschulman-nyu/ot-causal-transport-archive`, at the tags `archive/early-studies` and
+`archive/six-datasets`. Array
+jobs are followed by an aggregate step and a plot step, both of which run in under a minute on a login node.
+
+| Folder | Study | Submit | Time per element |
+| --- | --- | --- | --- |
+| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=02:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | to be measured |
+| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | to be measured |
+
+Aggregate the simulations on a login node (under a minute):
+
+```bash
+uv run python scripts/torous_sims.py --out results/torous_sims --aggregate
+```
