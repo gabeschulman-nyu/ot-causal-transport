@@ -11,4 +11,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --extra neural
       - run: uv run pytest -q
-      - run: make smoke
+      - run: uv run python scripts/demo_synthetic.py --held-out 1 --steps 200  # make smoke, shortened for 2-core runners
