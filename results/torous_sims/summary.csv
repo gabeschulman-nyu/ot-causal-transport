@@ -1,0 +1,73 @@
+setting,d,method,ecdf_mad,ecdf_mad_sd,w2_ratio,unit_error,sec,runs
+bivariate,2,DiD,0.1129,0.0041,22.5886,1.2626,0.0493,20
+bivariate,2,CiC per coordinate,0.1132,0.0042,22.6682,1.2636,0.0178,20
+bivariate,2,OT map (Torous et al.),0.0073,0.0017,1.947,0.1598,2.8465,20
+bivariate,2,"entropic map, eps 0.003",0.0069,0.0013,1.7866,0.1115,220.8849,20
+bivariate,2,"entropic map, eps 0.01",0.0069,0.0017,1.7198,0.1052,36.4609,20
+bivariate,2,"entropic map, eps 0.03",0.0097,0.0024,2.1001,0.1236,11.4152,20
+bivariate,2,"entropic map, eps 0.1",0.0248,0.0026,4.7822,0.2734,4.5879,20
+bivariate,2,Monge-gap map,0.0232,0.0036,4.0507,0.3218,79.3357,20
+convex,2,DiD,0.2174,0.3393,2.7536,1.0038,0.0325,20
+convex,2,CiC per coordinate,0.0007,0.0009,2.4742,0.8836,0.0176,20
+convex,2,OT map (Torous et al.),0.0002,0.0001,1.3785,0.902,3.6616,20
+convex,2,"entropic map, eps 0.003",0.0006,0.0006,2.0239,0.9882,408.2665,20
+convex,2,"entropic map, eps 0.01",0.0005,0.0006,1.9747,0.9438,390.2507,20
+convex,2,"entropic map, eps 0.03",0.0003,0.0005,1.7877,0.8723,268.4545,20
+convex,2,"entropic map, eps 0.1",0.0002,0.0002,1.2806,0.7105,190.8036,20
+convex,2,Monge-gap map,0.2256,0.3424,2.7935,1.3542,90.8086,20
+convex,10,DiD,0.075,0.1619,1.2061,1.0002,0.0345,20
+convex,10,CiC per coordinate,0.0008,0.0007,1.1961,1.0445,0.0291,20
+convex,10,OT map (Torous et al.),0.0014,0.0015,1.0677,1.0494,5.5499,20
+convex,10,"entropic map, eps 0.003",0.0057,0.0134,1.0533,0.8941,420.1466,20
+convex,10,"entropic map, eps 0.01",0.0023,0.0049,1.0392,0.8448,463.4116,20
+convex,10,"entropic map, eps 0.03",0.0009,0.0008,1.0341,0.8522,419.848,20
+convex,10,"entropic map, eps 0.1",0.0008,0.0007,1.0166,0.8536,283.2977,20
+convex,10,Monge-gap map,0.0784,0.1709,1.1773,1.0117,87.2712,20
+convex,20,DiD,0.0623,0.1837,1.149,1.0003,0.0347,20
+convex,20,CiC per coordinate,0.0006,0.0007,1.0871,1.0374,0.0394,20
+convex,20,OT map (Torous et al.),0.0007,0.0017,1.0712,1.0309,6.3957,20
+convex,20,"entropic map, eps 0.003",0.0009,0.0015,1.0744,0.9696,398.5421,20
+convex,20,"entropic map, eps 0.01",0.0006,0.0008,1.0451,0.9691,451.877,20
+convex,20,"entropic map, eps 0.03",0.0005,0.0008,1.0256,0.9702,411.8999,20
+convex,20,"entropic map, eps 0.1",0.0005,0.0008,1.0268,0.9835,272.1465,20
+convex,20,Monge-gap map,0.0648,0.1908,1.1406,1.007,82.3579,20
+convex,50,DiD,0.0056,0.0126,1.0506,1.0003,0.0422,20
+convex,50,CiC per coordinate,0.0007,0.0008,1.3284,1.2585,0.0816,20
+convex,50,OT map (Torous et al.),0.0006,0.0007,1.0345,1.1121,7.2182,20
+convex,50,"entropic map, eps 0.003",0.0006,0.0006,1.1223,1.0608,405.8208,20
+convex,50,"entropic map, eps 0.01",0.0005,0.0006,1.1203,1.055,448.4309,20
+convex,50,"entropic map, eps 0.03",0.0005,0.0005,1.0941,1.0567,435.5399,20
+convex,50,"entropic map, eps 0.1",0.0005,0.0006,1.2261,1.1608,283.473,20
+convex,50,Monge-gap map,0.006,0.0123,1.0481,1.0054,87.9833,20
+convex,100,DiD,0.0491,0.1376,1.0424,1.0005,0.0504,20
+convex,100,CiC per coordinate,0.0006,0.0006,1.6718,1.6154,0.1485,20
+convex,100,OT map (Torous et al.),0.0007,0.0008,1.1715,1.1623,7.6598,20
+convex,100,"entropic map, eps 0.003",0.0007,0.001,1.0616,1.0171,401.4152,20
+convex,100,"entropic map, eps 0.01",0.0006,0.0006,1.0617,1.02,446.201,20
+convex,100,"entropic map, eps 0.03",0.0006,0.0007,1.0619,1.0223,449.1422,20
+convex,100,"entropic map, eps 0.1",0.0006,0.0007,1.0626,1.0223,294.7328,20
+convex,100,Monge-gap map,0.0508,0.1428,1.0425,1.0007,90.2397,20
+convex-shifted,2,DiD,0.303,0.447,3.9581,1.5529,0.0321,20
+convex-shifted,2,CiC per coordinate,0.0026,0.0028,4.0521,2.0045,0.0151,20
+convex-shifted,2,OT map (Torous et al.),0.0001,0.0002,0.9168,0.6397,1.9222,20
+convex-shifted,2,"entropic map, eps 0.003",0.0066,0.0134,1.7105,0.9297,182.5494,20
+convex-shifted,2,"entropic map, eps 0.01",0.0024,0.0056,1.1817,0.8084,179.2347,20
+convex-shifted,2,"entropic map, eps 0.03",0.0004,0.0007,0.802,0.4941,156.661,20
+convex-shifted,2,"entropic map, eps 0.1",0.0001,0.0001,0.4582,0.2333,123.7438,20
+convex-shifted,2,Monge-gap map,0.3285,0.4341,26.5833,14.5757,79.0293,20
+convex-shifted,10,DiD,0.0638,0.1656,1.9753,1.2692,0.0347,20
+convex-shifted,10,CiC per coordinate,0.0271,0.0514,2.4235,1.7694,0.0275,20
+convex-shifted,10,OT map (Torous et al.),0.0018,0.0023,1.7193,1.5659,5.4657,20
+convex-shifted,10,"entropic map, eps 0.003",0.0283,0.1111,1.0692,0.7734,407.0702,20
+convex-shifted,10,"entropic map, eps 0.01",0.0138,0.0579,0.8291,0.6208,489.278,20
+convex-shifted,10,"entropic map, eps 0.03",0.002,0.0068,0.6951,0.4517,418.2685,20
+convex-shifted,10,"entropic map, eps 0.1",0.0006,0.0009,0.6802,0.4053,262.266,20
+convex-shifted,10,Monge-gap map,0.1104,0.1661,11.9863,8.2413,83.3145,20
+convex-shifted,50,DiD,0.1121,0.2464,2.4343,1.6413,0.0523,20
+convex-shifted,50,CiC per coordinate,0.0427,0.0884,2.5545,1.9112,0.0762,20
+convex-shifted,50,OT map (Torous et al.),0.0072,0.0144,7.0372,5.6238,7.4946,20
+convex-shifted,50,"entropic map, eps 0.003",0.0055,0.0138,1.1327,0.9137,493.6947,20
+convex-shifted,50,"entropic map, eps 0.01",0.0027,0.0049,0.9665,0.7321,465.0551,20
+convex-shifted,50,"entropic map, eps 0.03",0.0025,0.0045,0.9356,0.7083,441.228,20
+convex-shifted,50,"entropic map, eps 0.1",0.0022,0.0038,0.9397,0.7023,290.9534,20
+convex-shifted,50,Monge-gap map,0.2116,0.3066,28.7367,19.567,89.6692,20
