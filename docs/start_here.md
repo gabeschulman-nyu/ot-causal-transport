@@ -107,25 +107,22 @@ Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`d
 
 Each item is sized for one person and one pull request.
 
-1. Choosing eps without the truth: cross-validation within the control group (fit on half of each period, score the
-   mapped held-out Y_C,0 against the held-out Y_C,1), compared with the eps that is best on the simulations.
-2. Sample size: the simulations at n = 300 to 30,000, to see where the entropic map gains on the exact map and how
-   the best eps moves with n; add the debiased (Sinkhorn divergence) map.
-3. Card and Krueger in more dimensions: add wages, prices, hours and managers as outcomes, as in the paper's
-   supplement, with standardized outcomes.
-4. The coupling on real data: Pennsylvania stores are observed twice, so compare the OT coupling with each store's
-   own transition, and with a regression of wave 2 on wave 1.
-5. Discrete outcomes: employee counts are integers or halves, where Torous et al. only partially identify the
-   counterfactual. What the entropic smoothing does there, and whether jittering changes the estimates.
-6. The neural extension: the Monge-gap map conditioned on covariates (chain, ownership, region), in the spirit of
-   CondOT (Bunne et al. 2022), against the same map fit separately per covariate cell.
-7. Inference: subsampling block size and the bootstrap for the entropic map.
-8. A larger application: the 2014 Medicaid expansion in the American Community Survey. `ottransport.data.load_acs`
-   loads person records for 2013 and 2015 in every state (pinned files, about 1 GB in all; a few states load in
-   seconds). The work is to define the design (which states expanded on 1 January 2014, which adults, which
-   outcomes: for example income relative to the poverty line, hours worked and insurance), then run the estimators.
-   With millions of people and individual covariates, this is where Sinkhorn's speed and a conditional neural map
-   should matter.
+1. Entropic map: choose eps without the truth by cross-validation within the control group (fit on half of each
+   period, score the mapped held-out Y_C,0 against the held-out Y_C,1); run the simulations at n = 300 to 30,000 to
+   see where the entropic map gains on the exact map and how the best eps moves with n; add the debiased (Sinkhorn
+   divergence) map; and compare subsampling with the bootstrap for intervals.
+2. Card and Krueger: add wages, prices and hours as outcomes (standardized, as in the paper's supplement); study the
+   estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
+   compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
+   wave 1.
+3. Conditional neural map: fit the Monge-gap map conditioned on covariates (chain, ownership and region in Card and
+   Krueger), in the spirit of CondOT (Bunne et al. 2022), and compare it with the same map fit separately per
+   covariate cell.
+4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
+   of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
+   files, about 1 GB in all; a few states load in seconds). Define the design (which states expanded on 1 January
+   2014, which adults, which outcomes, for example income relative to the poverty line, hours worked and insurance),
+   then run the estimators, including the conditional map.
 
 ## Rules
 
