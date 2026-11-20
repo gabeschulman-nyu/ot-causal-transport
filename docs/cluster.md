@@ -43,11 +43,17 @@ jobs are followed by an aggregate step and a plot step, both of which run in und
 
 | Folder | Study | Submit | Time per element |
 | --- | --- | --- | --- |
-| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=02:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | to be measured |
-| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | to be measured |
+| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=08:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | 1 minute to 7 hours (median 28 minutes); the entropic fits at d >= 10 and the Monge-gap fit take most of it |
+| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | 3 hours 13 minutes |
 
 Aggregate the simulations on a login node (under a minute):
 
 ```bash
 uv run python scripts/torous_sims.py --out results/torous_sims --aggregate
+```
+
+Draw the summary figure from both folders (seconds):
+
+```bash
+uv run python scripts/summary_figure.py
 ```
