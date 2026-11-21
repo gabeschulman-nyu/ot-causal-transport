@@ -56,3 +56,31 @@ Open data only. ACS person records come from the Census Bureau's public-use file
 2015. The Card and Krueger file is public on David Card's website with no formal license; Gabe approved
 its use on 2026-11-14. It is downloaded on first use and checked by SHA-256. Credentialed data, such as MIMIC through
 PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to keep the data outside the repo.
+
+## Gaussian processes
+
+`src/ottransport/gp.py` adds two methods: **GP-smoothed OT** smooths exact-OT
+residual displacements; **paired GP** directly predicts wave-2 outcomes from
+wave-1 outcomes using matched Pennsylvania restaurants (supervised regression).
+
+Regenerate both figures from `results/gp_runs.csv.gz`, without rerunning experiments:
+
+```bash
+uv run --frozen python scripts/plot_gp_results.py
+```
+
+New experiments use `scripts/gp_trial.py`; examples and method details are in
+[`notebooks/start_here.ipynb`](notebooks/start_here.ipynb). The archive preserves
+original run provenance, including source hashes from before cleanup.
+
+GP smoothing improves bivariate prediction but does not consistently outperform OT
+on fixed nonlinear maps. Paired GP reduces PA prediction error; this does not
+establish causal validity in NJ. Employment effects are point estimates.
+
+![Synthetic GP comparison](results/gp_comparison.png)
+
+Median normalized unit error and interquartile bands across complete, finite paired seeds; smoke runs excluded.
+
+![Card–Krueger GP comparison](results/gp_card_krueger.png)
+
+Employment-effect point estimates and PA leave-one-out prediction error, including supervised paired GP.
