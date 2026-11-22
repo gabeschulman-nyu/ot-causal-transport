@@ -120,9 +120,11 @@ Each item is sized for one person and one pull request.
    covariate cell.
 4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
    of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
-   files, about 1 GB in all; a few states load in seconds). Define the design (which states expanded on 1 January
-   2014, which adults, which outcomes, for example income relative to the poverty line, hours worked and insurance),
-   then run the estimators, including the conditional map.
+   files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
+   status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
+   workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
+   writes sample sizes and the difference-in-differences first stage (`results/acs_design`). Next: run the
+   estimators on the worker outcomes, then the conditional map.
 
 ## Rules
 

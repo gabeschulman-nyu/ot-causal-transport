@@ -57,6 +57,29 @@ The replication matches the paper for DiD and comes within 0.06 for the other tw
 from ties in the integer employment counts. All intervals overlap. On these data the choice of estimator does not change the
 conclusion of more full-time and fewer part-time employees in New Jersey.
 
+## ACS: Medicaid expansion design
+
+`results/acs_design` (commit 68291af). Treated: the 24 states and DC that expanded Medicaid by 1 January 2014.
+Control: the 20 states that had not expanded by the end of 2015. Dropped: the six states that expanded in 2014 or
+2015 (Michigan, New Hampshire, Pennsylvania, Alaska, Indiana, Montana). Expansion status comes from Table A-1 of the
+Census Bureau's coverage reports P60-253, P60-257 and P60-260. Sample: citizens aged 26 to 64 with a high school
+diploma, GED or less, about 213,000 control and 239,000 treated adults per year (2013 and 2015).
+
+Weighted difference in differences with 95% intervals from resampling states within each group (1,000 draws):
+
+| Outcome | Change in treated minus change in control | 95% interval |
+| --- | --- | --- |
+| Medicaid | +7.2 points | (5.2, 8.8) |
+| any insurance | +4.0 points | (1.6, 6.1) |
+| employer coverage | -1.0 points | (-2.0, -0.1) |
+| direct purchase | -1.7 points | (-2.7, -0.6) |
+| employed | +0.1 points | (-0.7, 0.8) |
+| worked in the last 12 months | -0.1 points | (-0.7, 0.6) |
+
+The design reproduces a coverage gain with no detectable change in employment, which supports restricting the
+transport estimators to workers (positive hours and wage income, about 130,000 to 150,000 per group and year).
+Among workers, 52% report a usual week of exactly 40 hours, so the transport estimators need a rule for that atom.
+
 ## Summary figure
 
 `results/summary_figure.png` (`uv run python scripts/summary_figure.py`): the bivariate and shifted designs, and
