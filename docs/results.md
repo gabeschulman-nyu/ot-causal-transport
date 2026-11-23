@@ -51,8 +51,7 @@ for every candidate. Each estimator chooses the fraction with the lowest mean sc
 refits on all controls. The true counterfactual enters only the final scores, sliced W2 and paired unit RMSE.
 Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. If none
 of the default candidates balances both folds, the search tries successively larger fractions until one balances.
-The
-convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
+The convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
 The validation criterion measures a marginal distribution fit within the controls. Accuracy on the shifted
 treated sample is evaluated separately.
 
@@ -66,7 +65,8 @@ statistic is the absolute deviation of the resampled estimate from the full esti
 replacement and multiplies the resulting half-width by the square root of the block-to-sample ratio. The ordinary
 bootstrap draws full-size samples with replacement. Each resample repeats both epsilon selection and map fitting.
 The bivariate and shifted designs use 100 datasets of 300 observations per cell and 199 draws per interval method
-and dataset. Subsampling uses 54 observations per cell. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
+and dataset. The interval tables record how many resamples required a larger fraction. Subsampling uses
+54 observations per cell. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
 Two control periods are resampled separately, and the treated pair stays together. Coverage and width are reported.
 For Card and Krueger, resampling is stratified by state and keeps both waves of each restaurant together. The
 300-store blocks contain 58 Pennsylvania and 242 New Jersey restaurants. The two Pennsylvania waves use the same

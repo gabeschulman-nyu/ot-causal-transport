@@ -78,7 +78,8 @@ def select_fractions(a, b, ids_a, ids_b, paired, seed):
     hb = ha if paired else halves(ids_b, rng)
     folds = [(a[ta], b[tb], a[~ta], projections(b[~tb])) for ta, tb in ((ha, hb), (~ha, ~hb))]
     rows = []
-    for grid in (FRACTIONS, *((f,) for f in RESCUE_FRACTIONS)):
+    grids = [FRACTIONS] + [(fraction,) for fraction in RESCUE_FRACTIONS]
+    for grid in grids:
         for fold, (train_a, train_b, val_a, val_b) in enumerate(folds):
             for fraction, eps, fit, failure in fit_grid(train_a, train_b, grid):
                 errors = (np.nan, np.nan) if fit is None else [
@@ -167,13 +168,16 @@ def inference(a, b, target, observed, paired_controls, block_a, block_target, re
         ("bootstrap", True, len(a), len(target)),
     ):
         estimates = []
+        rescued = dict.fromkeys(METHODS, 0)
         ia = resample_indices(len(a), nc, reps, rng, replace)
         ib = resample_indices(len(b), nc, reps, rng, replace)
         it = resample_indices(len(target), nt, reps, rng, replace)
         for li, ri, ti in zip(ia, ib, it):
             ri = li if paired_controls else ri
-            draw, _, _, _ = predictions(a[li], b[ri], target[ti], li, ri, paired_controls,
-                                         int(rng.integers(2**31)))
+            draw, choices, _, _ = predictions(a[li], b[ri], target[ti], li, ri, paired_controls,
+                                               int(rng.integers(2**31)))
+            for method, fraction in choices.items():
+                rescued[method] += fraction > FRACTIONS[0]
             estimates.append([observed[ti].mean(0) - draw[m].mean(0) for m in METHODS])
         ratio = (nc + nt) / (len(a) + len(target))
         widths = interval_rows(point, np.asarray(estimates), ratio)
@@ -183,7 +187,7 @@ def inference(a, b, target, observed, paired_controls, block_a, block_target, re
                 rows.append(dict(method=method, interval=interval, coordinate=k, estimate=float(est),
                                  lo=lo, hi=hi, width=2 * float(width),
                                  covered=None if truth is None else bool(lo <= truth[k] <= hi),
-                                 fraction=selected.get(method)))
+                                 fraction=selected.get(method), rescued_resamples=rescued[method]))
     return {"intervals": rows, "cv": json.loads(cv.to_json(orient="records"))}
 
 
@@ -245,7 +249,7 @@ def aggregate(study, out, allow_partial=False):
             summary = data.groupby(keys).agg(
                 runs=("estimate", "size"), mean_estimate=("estimate", "mean"),
                 mean_width=("width", "mean"), coverage=("covered", "mean"),
-                lo=("lo", "mean"), hi=("hi", "mean"),
+                lo=("lo", "mean"), hi=("hi", "mean"), rescued_resamples=("rescued_resamples", "sum"),
             )
             summary.to_csv(out / "summary.csv")
     meta = dict(study=study, git_commit=commits.pop(), n_tasks=len(tasks), expected_tasks=len(expected),
