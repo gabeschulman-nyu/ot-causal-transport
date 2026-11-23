@@ -56,3 +56,15 @@ Open data only. ACS person records come from the Census Bureau's public-use file
 2015. The Card and Krueger file is public on David Card's website with no formal license; Gabe approved
 its use on 2026-11-14. It is downloaded on first use and checked by SHA-256. Credentialed data, such as MIMIC through
 PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to keep the data outside the repo.
+
+## Gaussian processes
+
+`src/ottransport/gp.py` adds two methods. GP-smoothed OT regresses the exact OT displacements of the controls on
+their period-0 outcomes with a GP and applies the fitted displacement to the target. Paired GP predicts each
+Pennsylvania store's wave-2 outcomes from its wave-1 outcomes (a supervised regression on the panel, which the OT
+methods do not use). `scripts/gp_runs.py` reruns the comparison behind `results/gp_runs.csv.gz` from one commit, and
+`scripts/plot_gp_results.py` draws the two figures from it; results are in `docs/results.md`.
+
+![Synthetic GP comparison](results/gp_comparison.png)
+
+![Card and Krueger GP comparison](results/gp_card_krueger.png)

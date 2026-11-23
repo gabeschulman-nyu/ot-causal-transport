@@ -41,14 +41,20 @@ SETTINGS = [("bivariate", 2)] + [("convex", d) for d in (2, 10, 20, 50, 100)] + 
 TASKS = [(s, d, r) for s, d in SETTINGS for r in range(RUNS)]
 
 
-def simulate(setting, d, rng):
-    """Returns control samples at t = 0 and 1, treated at t = 0, and the treated group's true counterfactual."""
+def simulate(setting, d, rng, n=N, pairs=None):
+    """Return control samples, treated baseline and true counterfactual.
+
+    Optional coordinate pairs fix the convex potential; otherwise draw them as before.
+    """
     if setting == "bivariate":
+        if pairs is not None:
+            raise ValueError("coordinate pairs apply only to convex settings")
         h0, h1 = np.array([[1, ALPHA], [ALPHA, 1]]), np.array([[1, -ALPHA], [-ALPHA, 1]])
-        ctrl = lambda: np.column_stack([rng.beta(3, 2, N), rng.beta(2, 3, N)])  # noqa: E731
-        u_t = np.column_stack([rng.beta(2, 3, N), rng.beta(3, 2, N)])
+        ctrl = lambda: np.column_stack([rng.beta(3, 2, n), rng.beta(2, 3, n)])  # noqa: E731
+        u_t = np.column_stack([rng.beta(2, 3, n), rng.beta(3, 2, n)])
         return ctrl() @ h0.T, ctrl() @ h1.T, u_t @ h0.T, u_t @ h1.T
-    pairs = rng.integers(0, d, size=(d, 2))
+    if pairs is None:
+        pairs = rng.integers(0, d, size=(d, 2))
 
     def grad_g(x):
         out = np.zeros_like(x)
@@ -57,8 +63,8 @@ def simulate(setting, d, rng):
             out[:, j] -= x[:, i] ** 2 / x[:, j] ** 2
         return out
 
-    u_t = rng.beta(3, 2, (N, d)) if setting == "convex-shifted" else rng.beta(2, 3, (N, d))
-    return rng.beta(2, 3, (N, d)), grad_g(rng.beta(2, 3, (N, d))), u_t, grad_g(u_t)
+    u_t = rng.beta(3, 2, (n, d)) if setting == "convex-shifted" else rng.beta(2, 3, (n, d))
+    return rng.beta(2, 3, (n, d)), grad_g(rng.beta(2, 3, (n, d))), u_t, grad_g(u_t)
 
 
 def ecdf_mad(truth, pred, rng, mesh=100):
