@@ -43,11 +43,19 @@ jobs are followed by an aggregate step and a plot step, both of which run in und
 
 | Folder | Study | Submit | Time per element |
 | --- | --- | --- | --- |
-| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=02:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | to be measured |
-| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | to be measured |
+| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=08:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | 1 minute to 7 hours (median 28 minutes); the entropic fits at d >= 10 and the Monge-gap fit take most of it |
+| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | 3 hours 13 minutes |
+| `acs_design` | ACS Medicaid expansion: sample sizes, difference-in-differences first stage, worker outcomes | `uv run python scripts/acs_design.py --out results/acs_design` (login node) | about 1 minute |
+| `acs_transport` | ACS Medicaid expansion: changes-in-changes estimators on workers' hours, log wage and log income (8 specifications, 260 runs each) | `OT_DATA_DIR=<data> sbatch --array=0-207 --cpus-per-task=4 --mem=16G --time=03:00:00 slurm/run.sbatch scripts/acs_transport.py --out results/acs_transport --task-id {task}`, then `uv run python scripts/acs_transport.py --aggregate --out results/acs_transport` | 30 to 75 minutes per task (10 runs); 1 hour was too short on BigPurple CPU nodes |
 
 Aggregate the simulations on a login node (under a minute):
 
 ```bash
 uv run python scripts/torous_sims.py --out results/torous_sims --aggregate
+```
+
+Draw the summary figure from both folders (seconds):
+
+```bash
+uv run python scripts/summary_figure.py
 ```

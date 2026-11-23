@@ -1,0 +1,36 @@
+import pandas as pd
+
+from ottransport.acs import analysis_sample, expansion_group
+from ottransport.data import ACS_STATES
+
+
+def test_expansion_groups_cover_every_state_once():
+    groups = pd.Series({s: expansion_group(s) for s in ACS_STATES}).value_counts()
+    assert groups.to_dict() == {"treated": 25, "control": 20, "dropped": 6}
+
+
+def test_analysis_sample_keeps_low_education_citizens_in_kept_states():
+    d = pd.DataFrame(dict(year=[2013, 2015, 2015, 2015], state=["ny", "tx", "pa", "tx"], AGEP=[30, 40, 40, 70],
+                          CIT=[1, 1, 1, 1], SCHL=[16, 17, 16, 16], PWGTP=1, HICOV=1, HINS1=1, HINS2=2, HINS4=2,
+                          ESR=[1, 6, 1, 1], WKHP=[40, None, 40, 40], WAGP=[2e4, 0, 3e4, 3e4]))
+    s = analysis_sample(d)
+    assert s.state.tolist() == ["ny", "tx"] and s.group.tolist() == ["treated", "control"]
+    assert s.worker.tolist() == [1, 0] and s.period.tolist() == [0, 1]
+
+
+def test_placebo_cells_use_control_states_only():
+    import sys
+    from pathlib import Path
+
+    import numpy as np
+
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+    from acs_transport import cells
+
+    states = ["ny", "ca", "tx", "fl", "ga", "al"]
+    d = pd.DataFrame(dict(state=np.repeat(states, 4), period=np.tile([0, 1], 12),
+                          group=np.repeat(["treated", "treated", "control", "control", "control", "control"], 4)))
+    c0, c1, t0, t1 = cells(d, "placebo", np.random.default_rng(0))
+    used = set(d.state[np.concatenate([c0, c1, t0, t1])])
+    assert used == {"tx", "fl", "ga", "al"} and not set(d.state[c0]) & set(d.state[t0])
+    assert (d.period[c1] == 1).all() and (d.period[t0] == 0).all()

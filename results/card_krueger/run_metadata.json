@@ -1,0 +1,9 @@
+{
+ "git_commit": "97b2d1b05d2496e8c9457b5a9d69781af3bb01c3",
+ "n_stores": 391,
+ "n_pa": 76,
+ "n_nj": 315,
+ "block": 300,
+ "reps": 10000,
+ "eps_scale": 209.90105263157892
+}
