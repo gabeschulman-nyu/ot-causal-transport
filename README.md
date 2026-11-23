@@ -59,28 +59,12 @@ PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to k
 
 ## Gaussian processes
 
-`src/ottransport/gp.py` adds two methods: **GP-smoothed OT** smooths exact-OT
-residual displacements; **paired GP** directly predicts wave-2 outcomes from
-wave-1 outcomes using matched Pennsylvania restaurants (supervised regression).
-
-Regenerate both figures from `results/gp_runs.csv.gz`, without rerunning experiments:
-
-```bash
-uv run --frozen python scripts/plot_gp_results.py
-```
-
-New experiments use `scripts/gp_trial.py`; examples and method details are in
-[`notebooks/start_here.ipynb`](notebooks/start_here.ipynb). The archive preserves
-original run provenance, including source hashes from before cleanup.
-
-GP smoothing improves bivariate prediction but does not consistently outperform OT
-on fixed nonlinear maps. Paired GP reduces PA prediction error; this does not
-establish causal validity in NJ. Employment effects are point estimates.
+`src/ottransport/gp.py` adds two methods. GP-smoothed OT regresses the exact OT displacements of the controls on
+their period-0 outcomes with a GP and applies the fitted displacement to the target. Paired GP predicts each
+Pennsylvania store's wave-2 outcomes from its wave-1 outcomes (a supervised regression on the panel, which the OT
+methods do not use). `scripts/gp_runs.py` reruns the comparison behind `results/gp_runs.csv.gz` from one commit, and
+`scripts/plot_gp_results.py` draws the two figures from it; results are in `docs/results.md`.
 
 ![Synthetic GP comparison](results/gp_comparison.png)
 
-Median normalized unit error and interquartile bands across complete, finite paired seeds; smoke runs excluded.
-
-![Card–Krueger GP comparison](results/gp_card_krueger.png)
-
-Employment-effect point estimates and PA leave-one-out prediction error, including supervised paired GP.
+![Card and Krueger GP comparison](results/gp_card_krueger.png)

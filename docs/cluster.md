@@ -47,6 +47,7 @@ jobs are followed by an aggregate step and a plot step, both of which run in und
 | `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | 3 hours 13 minutes |
 | `acs_design` | ACS Medicaid expansion: sample sizes, difference-in-differences first stage, worker outcomes | `uv run python scripts/acs_design.py --out results/acs_design` (login node) | about 1 minute |
 | `acs_transport` | ACS Medicaid expansion: changes-in-changes estimators on workers' hours, log wage and log income (8 specifications, 260 runs each) | `OT_DATA_DIR=<data> sbatch --array=0-207 --cpus-per-task=4 --mem=16G --time=03:00:00 slurm/run.sbatch scripts/acs_transport.py --out results/acs_transport --task-id {task}`, then `uv run python scripts/acs_transport.py --aggregate --out results/acs_transport` | 30 to 75 minutes per task (10 runs); 1 hour was too short on BigPurple CPU nodes |
+| `gp_runs.csv.gz` | GP-smoothed OT and paired GP against exact and entropic OT (simulations, Card and Krueger) | `sbatch --array=0-12 --time=06:00:00 slurm/run.sbatch scripts/gp_runs.py --out results/gp_runs --task-id {task}`, then `uv run python scripts/gp_runs.py --aggregate --out results/gp_runs` and `uv run python scripts/plot_gp_results.py` | under 10 minutes per task |
 
 Aggregate the simulations on a login node (under a minute):
 
