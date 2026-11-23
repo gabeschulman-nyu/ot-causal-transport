@@ -58,7 +58,7 @@ def plot_synthetic(data, output):
         ax.set_xscale("log", base=2)
         ax.xaxis.set_major_locator(FixedLocator(sizes))
         ax.xaxis.set_minor_locator(NullLocator())
-        ax.set_xticklabels([f"{n:,}\n{k} seeds" for n, k in counts.items()], fontsize=9)
+        ax.set_xticklabels([f"{int(n):,}\n{k} seeds" for n, k in counts.items()], fontsize=9)
         ax.tick_params(axis="x", length=3, pad=7)
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
         ax.set_ylim(bottom=0)
