@@ -123,8 +123,9 @@ Each item is sized for one person and one pull request.
    files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
    status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
    workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
-   writes sample sizes and the difference-in-differences first stage (`results/acs_design`). Next: run the
-   estimators on the worker outcomes, then the conditional map.
+   writes sample sizes and the difference-in-differences first stage (`results/acs_design`), and
+   `scripts/acs_transport.py` runs the changes-in-changes estimators on the worker outcomes with a placebo on the
+   control states (`results/acs_transport`, summary in `docs/results.md`). Next: the conditional map.
 
 ## Rules
 

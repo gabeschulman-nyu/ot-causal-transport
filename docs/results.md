@@ -80,6 +80,59 @@ The design reproduces a coverage gain with no detectable change in employment, w
 transport estimators to workers (positive hours and wage income, about 130,000 to 150,000 per group and year).
 Among workers, 52% report a usual week of exactly 40 hours, so the transport estimators need a rule for that atom.
 
+## ACS: changes-in-changes on worker outcomes
+
+`results/acs_transport` (commit 8bb41c4; `summary.csv` has every statistic, `runs.csv.gz` every run). Each method
+learns a map from control 2013 to control 2015 among workers and applies it to treated 2013; the effect is treated
+2015 minus the counterfactual. Person weights enter through weighted draws: the OT and entropic maps are fit on 3,000
+draws per control cell, DiD and CiC on 50,000, and the counterfactual is computed for 20,000 draws from treated
+2013. Hours get uniform noise on (-0.5, 0.5) to break the atom at 40. Intervals are 95% percentiles over 200
+resamples of states within each group; each resample also redraws the subsamples, so the intervals are wider than
+the sampling error of the point estimate (a mean over 10 draws). The placebo splits the 20 control states at random
+into 10 pseudo-treated and 10 pseudo-control states, 50 times; its true effect is zero.
+
+Specifications cross the outcome pair ((hours, log wage) or (log wage, log personal income)), the scale (outcomes in
+their units, "raw", or divided by the source sd, "std") and covariates (none, or a linear location model in age,
+sex, race and ethnicity, marital status and education). The table below is (hours, log wage), std, no covariates.
+
+| Method | Hours | Log wage | Share at 35+ hours (points) | Placebo W2 / floor |
+| --- | --- | --- | --- | --- |
+| DiD | +0.08 (-0.20, 0.33) | +0.013 (-0.014, 0.032) | +0.8 (0.2, 1.5) | 1.10 |
+| CiC per coordinate | +0.07 (-0.21, 0.32) | -0.009 (-0.035, 0.010) | +0.2 (-0.6, 1.1) | 1.11 |
+| OT map (Torous et al.) | -0.02 (-0.57, 0.62) | +0.013 (-0.039, 0.057) | +0.6 (-1.6, 2.2) | 1.32 |
+| entropic map, eps 0.01 | -0.06 (-0.63, 0.61) | +0.017 (-0.035, 0.060) | +0.9 (-0.4, 3.1) | 1.36 |
+| entropic plan draws, eps 0.01 | -0.06 (-0.62, 0.62) | +0.017 (-0.035, 0.060) | +0.5 (-1.6, 2.1) | 1.35 |
+| entropic map, eps 0.1 | -0.24 (-0.74, 0.39) | +0.040 (-0.008, 0.083) | -0.9 (-2.9, 0.2) | 1.61 |
+| entropic plan draws, eps 0.1 | -0.25 (-0.75, 0.39) | +0.040 (-0.009, 0.081) | 0.0 (-2.2, 1.3) | 1.35 |
+
+Findings:
+
+- In the standardized specifications, no method detects an effect of the expansion on workers' mean hours or mean
+  log wage, and the OT map, CiC and plan draws detect none on the correlation or on the 10th, 50th and 90th
+  percentiles of log wage. The OT-based intervals are about twice as wide as those of DiD, partly because their
+  maps are fit on 3,000 draws per cell. Where an interval excludes zero (DiD for the 10th percentile of log wage,
+  the eps 0.1 entropic map for the correlation and the 90th percentile), the placebo shows a bias of similar size.
+- The DiD estimate for the share working 35 hours or more (+0.8 points) is likely an artifact: the placebo gives
+  +0.5 points (sd 0.4) for the same statistic, since adding a mean shift to a heaped distribution moves mass across
+  the threshold. CiC per coordinate and the OT methods give placebo means near zero for it without covariates.
+- In raw units hours dominate the cost (variance about 100 against about 0.8 for log wage), and the entropic map
+  stops using log wage. It then maps treated workers onto the control log-wage distribution and loses the level
+  difference between the groups: the log-wage effect is +0.09 to +0.13 with intervals that exclude zero, while the
+  placebo, where the two groups have similar levels, shows no bias. The same specification shrinks the correlation
+  by 0.16 to 0.36 and inflates the 90th percentile of log wage by 0.4 to 0.6, in the placebo as well. Standardizing
+  the outcomes removes most of these distortions; the outcome scale is part of the identifying assumption, not a
+  numerical detail.
+- The barycentric entropic map shrinks the spread of the counterfactual (placebo W2 ratio up to 4.2 in raw units,
+  1.61 at eps 0.1 in std units). Plan draws from the same entropic plan keep the spread (1.22 to 1.46 in every
+  specification) and give the same mean effects.
+- A linear location model in covariates interacts with the 40-hour atom: with covariates, CiC, OT and plan draws at
+  eps 0.1 show placebo biases of 0.7 to 4.3 points in the share at 35+ hours.
+- On the placebo, DiD and CiC reproduce the pseudo-treated 2015 joint distribution best (W2 ratio 1.00 to 1.15),
+  the OT map and plan draws next (1.15 to 1.46). Between control states the 2013 to 2015 change looks close to a
+  common shift, and the transport maps carry more estimation noise at 3,000 draws per cell.
+- (log wage, log income) has no atom and gives the same picture: mean effects near zero with intervals of about
+  plus or minus 0.05, and no raw-unit bias, since both coordinates have similar scales.
+
 ## Summary figure
 
 `results/summary_figure.png` (`uv run python scripts/summary_figure.py`): the bivariate and shifted designs, and
