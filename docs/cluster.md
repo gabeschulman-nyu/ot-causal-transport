@@ -45,6 +45,7 @@ jobs are followed by an aggregate step and a plot step, both of which run in und
 | --- | --- | --- | --- |
 | `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=08:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | 1 minute to 7 hours (median 28 minutes); the entropic fits at d >= 10 and the Monge-gap fit take most of it |
 | `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | 3 hours 13 minutes |
+| `acs_design` | ACS Medicaid expansion: sample sizes, difference-in-differences first stage, worker outcomes | `uv run python scripts/acs_design.py --out results/acs_design` (login node) | about 1 minute |
 
 Aggregate the simulations on a login node (under a minute):
 

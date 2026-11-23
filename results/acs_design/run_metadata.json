@@ -1,0 +1,44 @@
+{
+ "git_commit": "68291afd4d287f67e31dccd17b0c823a29dfcccc",
+ "years": [
+  2013,
+  2015
+ ],
+ "reps": 1000,
+ "treated": [
+  "az",
+  "ar",
+  "ca",
+  "co",
+  "ct",
+  "de",
+  "dc",
+  "hi",
+  "il",
+  "ia",
+  "ky",
+  "md",
+  "ma",
+  "mn",
+  "nv",
+  "nj",
+  "nm",
+  "ny",
+  "nd",
+  "oh",
+  "or",
+  "ri",
+  "vt",
+  "wa",
+  "wv"
+ ],
+ "dropped": [
+  "mi",
+  "nh",
+  "pa",
+  "ak",
+  "in",
+  "mt"
+ ],
+ "sample": "citizens aged 26-64, SCHL <= 17; workers have WKHP > 0 and WAGP > 0"
+}
