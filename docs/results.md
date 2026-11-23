@@ -49,7 +49,9 @@ in the training half. A map fit to one half of each period pushes the held-out p
 score is the sliced W2 distance to the held-out post-period controls, using the same 64 equally spaced projections
 for every candidate. Each estimator chooses the fraction with the lowest mean score across the two folds and then
 refits on all controls. The true counterfactual enters only the final scores, sliced W2 and paired unit RMSE.
-Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. The
+Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. If none
+of the default candidates balances both folds, the search tries successively larger fractions until one balances.
+The
 convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
 The validation criterion measures a marginal distribution fit within the controls. Accuracy on the shifted
 treated sample is evaluated separately.

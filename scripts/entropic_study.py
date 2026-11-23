@@ -16,6 +16,7 @@ from ottransport.sinkhorn import KERNEL_BYTES, SinkhornConvergenceError, Sinkhor
 from torous_sims import simulate
 
 FRACTIONS = (1.0, 0.3, 0.1, 0.03, 0.01, 0.003)
+RESCUE_FRACTIONS = (3.0, 10.0, 30.0, 100.0, 300.0, 1000.0, 3000.0, 10000.0)
 SIZES = (300, 1000, 3000, 10000, 30000)
 SETTINGS = ("bivariate", "convex", "convex-shifted")
 METHODS = ("exact OT", "entropic OT", "Sinkhorn map")
@@ -75,23 +76,26 @@ def select_fractions(a, b, ids_a, ids_b, paired, seed):
     rng = np.random.default_rng(seed)
     ha = halves(ids_a, rng)
     hb = ha if paired else halves(ids_b, rng)
+    folds = [(a[ta], b[tb], a[~ta], projections(b[~tb])) for ta, tb in ((ha, hb), (~ha, ~hb))]
     rows = []
-    for fold, train_a, train_b in ((0, ha, hb), (1, ~ha, ~hb)):
-        val = projections(b[~train_b])
-        for fraction, eps, fit, failure in fit_grid(a[train_a], b[train_b], FRACTIONS):
-            errors = (np.nan, np.nan) if fit is None else [
-                sliced_w2(projections(pred), val) for pred in fit.maps(a[~train_a])
-            ]
-            for method, score in zip(METHODS[1:], errors):
-                rows.append(dict(fold=fold, method=method, fraction=fraction, eps=eps, score=score, failure=failure))
-    cv = pd.DataFrame(rows)
-    selected = {}
-    for method, g in cv.groupby("method", sort=False):
-        means = g.pivot(index="fraction", columns="fold", values="score").dropna().mean(axis=1)
-        if means.empty:
-            raise SinkhornConvergenceError(f"no candidate converged in both folds for {method}")
-        selected[method] = float(means.idxmin())
-    return selected, cv
+    for grid in (FRACTIONS, *((f,) for f in RESCUE_FRACTIONS)):
+        for fold, (train_a, train_b, val_a, val_b) in enumerate(folds):
+            for fraction, eps, fit, failure in fit_grid(train_a, train_b, grid):
+                errors = (np.nan, np.nan) if fit is None else [
+                    sliced_w2(projections(pred), val_b) for pred in fit.maps(val_a)
+                ]
+                for method, score in zip(METHODS[1:], errors):
+                    rows.append(dict(fold=fold, method=method, fraction=fraction, eps=eps,
+                                     score=score, failure=failure))
+        cv = pd.DataFrame(rows)
+        selected = {}
+        for method, g in cv.groupby("method", sort=False):
+            means = g.pivot(index="fraction", columns="fold", values="score").dropna().mean(axis=1)
+            if not means.empty:
+                selected[method] = float(means.idxmin())
+        if len(selected) == len(METHODS) - 1:
+            return selected, cv
+    raise SinkhornConvergenceError("no candidate converged in both control folds")
 
 
 def predictions(a, b, target, ids_a, ids_b, paired, seed):
@@ -106,7 +110,8 @@ def predictions(a, b, target, ids_a, ids_b, paired, seed):
     selected, cv = select_fractions(a, b, ids_a, ids_b, paired, seed)
     required = set(selected.values())
     fitted = set()
-    for fraction, eps, fit, failure in fit_grid(a, b, [f for f in FRACTIONS if f >= min(required)]):
+    grid = sorted({f for f in (*FRACTIONS, *required) if f >= min(required)}, reverse=True)
+    for fraction, eps, fit, failure in fit_grid(a, b, grid):
         if fraction not in required:
             continue
         if fit is None:
@@ -244,8 +249,7 @@ def aggregate(study, out, allow_partial=False):
             )
             summary.to_csv(out / "summary.csv")
     meta = dict(study=study, git_commit=commits.pop(), n_tasks=len(tasks), expected_tasks=len(expected),
-                complete=seen == expected, resamples=reps.pop(), candidate_fractions=FRACTIONS,
-                tasks=sorted(seen))
+                complete=seen == expected, resamples=reps.pop(), candidate_fractions=FRACTIONS, rescue_fractions=RESCUE_FRACTIONS, tasks=sorted(seen))
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
