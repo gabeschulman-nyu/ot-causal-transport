@@ -8,3 +8,4 @@ results/smoke/
 .DS_Store
 slurm/*.out
 slurm/*.out
+results/entropic_study/*/tasks/

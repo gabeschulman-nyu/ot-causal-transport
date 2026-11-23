@@ -107,10 +107,9 @@ Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`d
 
 Each item is sized for one person and one pull request.
 
-1. Entropic map: choose eps without the truth by cross-validation within the control group (fit on half of each
-   period, score the mapped held-out Y_C,0 against the held-out Y_C,1); run the simulations at n = 300 to 30,000 to
-   see where the entropic map gains on the exact map and how the best eps moves with n; add the debiased (Sinkhorn
-   divergence) map; and compare subsampling with the bootstrap for intervals.
+1. Entropic map: `scripts/entropic_study.py` selects eps by cross-validation within the controls, compares the
+   Sinkhorn map with the original entropic and exact maps from n = 300 to 30,000, and compares intervals from
+   subsampling and bootstrapping. The design and commands are in `docs/results.md` and `docs/cluster.md`.
 2. Card and Krueger: add wages, prices and hours as outcomes (standardized, as in the paper's supplement); study the
    estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
    compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
