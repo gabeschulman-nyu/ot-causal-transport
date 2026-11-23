@@ -8,7 +8,8 @@ from scipy.special import logsumexp, softmax
 from ottransport.sinkhorn import SinkhornMap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from entropic_study import halves, inference, interval_rows, projections, select_fractions, sliced_w2  # noqa: E402
+from entropic_study import (halves, inference, interval_rows, projections, select_fractions, sliced_w2,
+                            synthetic)  # noqa: E402
 
 
 def dense_barycenter(a, b, q, eps):
@@ -68,3 +69,12 @@ def test_interval_scaling_and_known_coverage():
     intervals = [r for r in result["intervals"] if r["method"] == "Sinkhorn map"]
     assert len(intervals) == 4
     assert all(abs(r["estimate"]) < 0.003 and r["hi"] >= r["lo"] for r in intervals)
+
+
+def test_control_cv_converges_for_shifted_convex_with_heavy_tails():
+    a, b, _, _ = synthetic("convex-shifted", 300, 0)
+    ids = np.arange(len(a))
+    selected, scores = select_fractions(a, b, ids, ids, False, seed=0)
+    for method, fraction in selected.items():
+        valid = scores[(scores.method == method) & (scores.fraction == fraction)]
+        assert len(valid) == 2 and np.isfinite(valid.score).all()

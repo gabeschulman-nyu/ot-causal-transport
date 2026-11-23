@@ -49,7 +49,10 @@ in the training half. A map fit to one half of each period pushes the held-out p
 score is the sliced W2 distance to the held-out post-period controls, using the same 64 equally spaced projections
 for every candidate. Each estimator chooses the fraction with the lowest mean score across the two folds and then
 refits on all controls. The true counterfactual enters only the final scores, sliced W2 and paired unit RMSE.
-Candidates with unbalanced marginals are recorded in the validation table and excluded from selection.
+Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. The
+convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
+The validation criterion measures a marginal distribution fit within the controls. Accuracy on the shifted
+treated sample is evaluated separately.
 
 The Sinkhorn map of Pooladian, Cuturi and Niles-Weed (2022, §3) adds x minus the source-to-source entropic map
 at x to the usual cross-period entropic map. Both problems use the same epsilon and cost. The correction
@@ -61,7 +64,7 @@ statistic is the absolute deviation of the resampled estimate from the full esti
 replacement and multiplies the resulting half-width by the square root of the block-to-sample ratio. The ordinary
 bootstrap draws full-size samples with replacement. Each resample repeats both epsilon selection and map fitting.
 The bivariate and shifted designs use 100 datasets of 300 observations per cell and 199 draws per interval method
-and dataset. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
+and dataset. Subsampling uses 54 observations per cell. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
 Two control periods are resampled separately, and the treated pair stays together. Coverage and width are reported.
 For Card and Krueger, resampling is stratified by state and keeps both waves of each restaurant together. The
 300-store blocks contain 58 Pennsylvania and 242 New Jersey restaurants. The two Pennsylvania waves use the same

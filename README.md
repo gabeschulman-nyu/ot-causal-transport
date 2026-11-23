@@ -30,11 +30,13 @@ make notebook     # the start-here notebook: Card and Krueger plus one simulatio
 - OT map: the exact OT plan between the control group's two periods, extended to treated units by nearest
   neighbour (Torous et al.);
 - entropic map: Sinkhorn plus barycentric projection (Pooladian and Niles-Weed 2021), defined at every point;
+- Sinkhorn map: the entropic map with the source-self correction (Pooladian, Cuturi and Niles-Weed 2022);
 - Monge-gap map: a neural map fit with the Monge-gap penalty (Uscidda and Cuturi 2023).
 
 ## Results
 
-`docs/results.md`. Earlier code and results are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags
+`docs/results.md`. The entropic regularization study uses held-out control periods to select epsilon and compares
+the maps and interval procedures with `scripts/entropic_study.py`. Earlier code and results are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags
 `archive/early-studies` (ACTG 175 benchmark,
 matching costs, couplings) and `archive/six-datasets` (changes-in-changes across groups on ACTG 175, Project STAR,
 Kang, Many Labs 1, Parse and Tahoe-100M). The Tahoe-100M work continues in `gabeschulman-nyu/tahoe-cic-flow`.
