@@ -43,6 +43,7 @@ def pre_workers():
     """Workers in 2011 (period 0) and 2013 (period 1), with the main design's groups."""
     d = analysis_sample(load_acs(years=(2011, 2013)), pre=2011, post=2013)
     d["group"] = d.state.map(expansion_group)
+    d["one"] = 1.0
     return d[(d.group != "dropped") & (d.worker == 1)].reset_index(drop=True)
 
 
