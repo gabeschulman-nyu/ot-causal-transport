@@ -61,23 +61,21 @@ def _nn_extend(A, TA, Q):
     return TA[ot.dist(Q, A).argmin(1)]
 
 
-def entropic_potential(A, B, eps, iters=2000, tol=1e-6, device="cpu", warm=()):
-    """Log-domain Sinkhorn for uniform weights and cost 1/2 |a - b|^2. Returns the dual potential g on B.
-    warm: larger eps values solved first, each starting the next (eps scaling); the fixed point at eps is the same."""
+def entropic_potential(A, B, eps, iters=2000, tol=1e-6, device="cpu"):
+    """Log-domain Sinkhorn for uniform weights and cost 1/2 |a - b|^2. Returns the dual potential g on B."""
     import torch
 
     a, b = (torch.as_tensor(X, dtype=torch.float64, device=device) for X in (A, B))
     C = 0.5 * torch.cdist(a, b) ** 2
     la, lb = -np.log(len(A)), -np.log(len(B))
     f, g = torch.zeros(len(A), dtype=C.dtype, device=device), torch.zeros(len(B), dtype=C.dtype, device=device)
-    for e in (*warm, eps):
-        for i in range(iters):
-            f = -e * torch.logsumexp((g[None, :] - C) / e + lb, dim=1)
-            g = -e * torch.logsumexp((f[:, None] - C) / e + la, dim=0)
-            if i % 20 == 0:  # the g update makes the column marginals exact; check the row marginals
-                row = torch.exp((f[:, None] + g[None, :] - C) / e + la + lb).sum(1)
-                if (row * len(A) - 1).abs().max() < tol:
-                    break
+    for i in range(iters):
+        f = -eps * torch.logsumexp((g[None, :] - C) / eps + lb, dim=1)
+        g = -eps * torch.logsumexp((f[:, None] - C) / eps + la, dim=0)
+        if i % 20 == 0:  # the g update makes the column marginals exact; check the row marginals
+            row = torch.exp((f[:, None] + g[None, :] - C) / eps + la + lb).sum(1)
+            if (row * len(A) - 1).abs().max() < tol:
+                break
     return g.cpu().numpy()
 
 
