@@ -179,6 +179,27 @@ map. Scores are W2 to the true counterfactual sample over a split-half floor (1.
 - Fit times varied by a factor of up to 40 across CPU nodes for the same task, so the run times in
   `results.csv.gz` do not compare methods.
 
+## GP-smoothed OT (Gabriel)
+
+`results/gp_runs.csv.gz` (commit cb14302; 20 seeds per setting; Card and Krueger baselines from
+`results/card_krueger`). GP-smoothed OT fits independent RBF GPs (length scale 1 sd of the inputs, noise 0.1,
+`normalize_y=True`) to the exact OT displacements of the controls and applies them to the target. Far from the
+controls a GP returns to its prior mean, which with `normalize_y=True` is the mean displacement, so the map reverts
+to a difference-in-differences shift there. Median unit error (RMSE over the spread of the truth), d = 2:
+
+| Setting | n | GP-smoothed OT | exact OT map | entropic map, eps 0.03 |
+| --- | --- | --- | --- | --- |
+| bivariate | 200 / 1,600 | 0.26 / 0.10 | 0.46 / 0.20 | 0.31 / 0.14 |
+| convex, fixed pairs | 400 / 800 | 0.96 / 0.90 | 0.97 / 0.96 | 0.77 / 0.82 |
+| convex-shifted, fixed pairs | 400 / 800 | 0.96 / 1.17 | 0.61 / 0.75 | 0.44 / 0.46 |
+| convex-shifted, random pairs | 400 / 800 | 2.04 / 1.32 | 0.50 / 0.56 | 0.37 / 0.38 |
+
+GP smoothing helps on the linear bivariate design and hurts where the treated group sits where controls are sparse,
+consistent with the reversion to the mean displacement. Card and Krueger: GP-smoothed OT 2.80 / -2.02 (full- and
+part-time effects), paired GP 1.34 / -1.32 with a Pennsylvania leave-one-out error of 10.9 against 14.3 for the
+exact OT map. The paired GP predicts each store's own wave-2 outcome and shrinks the spread, so its lower error does
+not make its effect estimate more credible.
+
 ## Summary figure
 
 `results/summary_figure.png` (`uv run python scripts/summary_figure.py`): the bivariate and shifted designs, and

@@ -1,0 +1,9 @@
+{
+ "git_commits": [
+  "cb14302e477abbfc70b47b875ba2eec325fd6153"
+ ],
+ "card_krueger_commit": "97b2d1b05d2496e8c9457b5a9d69781af3bb01c3",
+ "n_tasks": 13,
+ "seeds": 20,
+ "eps_fraction": 0.03
+}
