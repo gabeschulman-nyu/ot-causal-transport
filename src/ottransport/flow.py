@@ -129,7 +129,8 @@ class FlowFit:
 def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16, batch=128, lr=1e-3,
              sigma=0.0, coupling="minibatch", val_frac=0.1, eval_every=200, **kw):
     """Fit v on source controls (y0, group g0) and treated (y1, g1); outcomes centered at the mean of y0 (not
-    scaled), groups coded 0..G-1, context of shape (G, p). set_size > 0 adds a DeepSets embedding of set_size random controls of the group.
+    scaled), groups coded 0..G-1, context of shape (G, p). set_size > 0 adds a DeepSets embedding of set_size
+    random controls of the group.
     coupling='minibatch' pairs each minibatch by exact OT; 'group' pairs by one exact plan per group fit once on
     equal-size subsamples of its arms; 'independent' pairs at random. Returns the FlowFit at the best held-out
     loss and diagnostics."""
