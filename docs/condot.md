@@ -80,4 +80,4 @@ $(t, t')$ to $c$ and trains on every untreated pair of years.
 
 `ottransport.flow` implements the flow (ported from `gabeschulman-nyu/tahoe-cic-flow`): FiLM conditioning on the
 condition features, exact OT pairing within each condition's minibatch (`coupling="minibatch"`) or random pairing
-(`coupling="independent"`), and a fixed-step RK4 integrator.
+(`coupling="independent"`), and a fixed-step RK4 integrator. Simulation results are in `docs/results.md`.
