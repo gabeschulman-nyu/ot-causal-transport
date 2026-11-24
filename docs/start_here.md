@@ -115,9 +115,10 @@ Each item is sized for one person and one pull request.
    estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
    compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
    wave 1.
-3. Conditional neural map: fit the Monge-gap map conditioned on covariates (chain, ownership and region in Card and
-   Krueger), in the spirit of CondOT (Bunne et al. 2022), and compare it with the same map fit separately per
-   covariate cell.
+3. Conditional map: `docs/condot.md` sets out conditional changes-in-changes, CondOT (Bunne et al. 2022) and OT
+   conditional flow matching (`ottransport.flow`). `scripts/condot_sims.py` compares them on a simulation with six
+   covariate cells (`results/condot_sims`, summary in `docs/results.md`). Next: the flow on Card and Krueger (chain,
+   ownership and region) and on the ACS.
 4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
    of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
    files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
