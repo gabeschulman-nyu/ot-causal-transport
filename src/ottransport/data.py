@@ -64,7 +64,7 @@ def load_card_krueger(path: Path | None = None, complete: bool = True) -> pd.Dat
 
 
 # American Community Survey 1-year Public Use Microdata Sample, person records, one zip per state and year, from the
-# Census Bureau (public-use data; no license restrictions). Checksums pinned for 2013 and 2015, every state and DC.
+# Census Bureau (public-use data; no license restrictions). Checksums pinned for 2011, 2013 and 2015, every state and DC.
 ACS_URL = "https://www2.census.gov/programs-surveys/acs/data/pums/{year}/1-Year/csv_p{state}.zip"
 ACS_SHA256 = {line.split()[1]: line.split()[0]
               for line in (Path(__file__).with_name("acs_pums_sha256.txt")).read_text().splitlines() if line}
