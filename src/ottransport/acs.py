@@ -65,3 +65,49 @@ def did(d: pd.DataFrame, outcome: str, weight: str = "PWGTP", reps: int = 1000, 
     lo, hi = np.quantile(boot, [0.025, 0.975])
     return dict(outcome=outcome, did=est, lo=lo, hi=hi, treated_pre=means["treated"][0],
                 treated_post=means["treated"][1], control_pre=means["control"][0], control_post=means["control"][1])
+
+
+def group_years(d: pd.DataFrame, kind: str, rng) -> list[np.ndarray]:
+    """Row indices of control period 0, control period 1, treated period 0 and treated period 1. kind 'boot' draws
+    states with replacement within each group (rows repeat); 'placebo' splits the control states at random into a
+    pseudo-treated half and a control half."""
+    by_state = d.groupby("state").groups
+    states = {g: sorted(x.state.unique()) for g, x in d.groupby("group")}
+    if kind == "boot":
+        states = {g: list(rng.choice(s, len(s))) for g, s in states.items()}
+    elif kind == "placebo":
+        s = list(rng.permutation(states["control"]))
+        states = {"treated": s[:len(s) // 2], "control": s[len(s) // 2:]}
+    period = d.period.to_numpy()
+    out = []
+    for g, p in (("control", 0), ("control", 1), ("treated", 0), ("treated", 1)):
+        idx = np.concatenate([np.asarray(by_state[s]) for s in states[g]])
+        out.append(idx[period[idx] == p])
+    return out
+
+
+def draw(idx, w, n, rng):
+    """n rows of idx drawn with replacement, with probability proportional to the weights w."""
+    return rng.choice(idx, n, p=w[idx] / w[idx].sum())
+
+
+def wquantile(x, w, q):
+    o = np.argsort(x)
+    cw = np.cumsum(w[o]) / w.sum()
+    return x[o][np.minimum(np.searchsorted(cw, q), len(x) - 1)]
+
+
+def summaries(Y, w, ycols, qs=(0.1, 0.5, 0.9)):
+    """Weighted means and quantiles of each outcome, their correlation, and the share working 35 hours or more."""
+    w = np.ones(len(Y)) if w is None else w
+    s = {}
+    for j, v in enumerate(ycols):
+        s[f"mean_{v}"] = np.average(Y[:, j], weights=w)
+        for q in qs:
+            s[f"q{int(q * 100)}_{v}"] = wquantile(Y[:, j], w, q)
+    m = np.average(Y, axis=0, weights=w)
+    cov = np.cov((Y - m).T, aweights=w)
+    s["corr"] = cov[0, 1] / np.sqrt(cov[0, 0] * cov[1, 1])
+    if "hours" in ycols:
+        s["share_35_hours"] = np.average(Y[:, ycols.index("hours")] >= 34.5, weights=w)
+    return s

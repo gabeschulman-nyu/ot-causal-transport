@@ -127,13 +127,13 @@ class FlowFit:
 
 
 def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16, batch=128, lr=1e-3,
-             sigma=0.0, coupling="minibatch", val_frac=0.1, eval_every=200, **kw):
+             sigma=0.0, coupling="minibatch", val_frac=0.1, eval_every=200, w0=None, w1=None, **kw):
     """Fit v on source controls (y0, group g0) and treated (y1, g1); outcomes centered at the mean of y0 (not
     scaled), groups coded 0..G-1, context of shape (G, p). set_size > 0 adds a DeepSets embedding of set_size
     random controls of the group.
     coupling='minibatch' pairs each minibatch by exact OT; 'group' pairs by one exact plan per group fit once on
-    equal-size subsamples of its arms; 'independent' pairs at random. Returns the FlowFit at the best held-out
-    loss and diagnostics."""
+    equal-size subsamples of its arms; 'independent' pairs at random. Weights w0, w1 (survey weights) make the
+    minibatch draws weighted, with replacement. Returns the FlowFit at the best held-out loss and diagnostics."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     mu = y0.mean(0)
@@ -161,6 +161,12 @@ def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16,
                 a, b = rng.choice(p0[k], m, replace=False), rng.choice(p1[k], m, replace=False)
                 plans[part, k] = (a, b[exact_plan(Y0[a], Y1[b]).argmax(1)])
 
+    def pick(idx, w):
+        if w is None:
+            return rng.choice(idx, batch, replace=len(idx) < batch)
+        p = np.asarray(w, float)[idx]
+        return rng.choice(idx, batch, p=p / p.sum())
+
     def draw(p0, p1, ks, part):
         a, b = [], []
         for k in ks:
@@ -169,8 +175,7 @@ def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16,
                 j = rng.choice(len(i0), batch, replace=len(i0) < batch)
                 a.append(Y0[i0[j]]), b.append(Y1[i1[j]])
             else:
-                i0 = rng.choice(p0[k], batch, replace=len(p0[k]) < batch)
-                i1 = rng.choice(p1[k], batch, replace=len(p1[k]) < batch)
+                i0, i1 = pick(p0[k], w0), pick(p1[k], w1)
                 a.append(Y0[i0]), b.append(Y1[i1] if coupling == "independent" else _pair(Y0[i0], Y1[i1]))
         x0, x1 = torch.as_tensor(np.stack(a)), torch.as_tensor(np.stack(b))
         t = torch.rand(len(ks), batch)
