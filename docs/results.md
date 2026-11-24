@@ -154,15 +154,17 @@ map. Scores are W2 to the true counterfactual sample over a split-half floor (1.
 | DiD given x | 3.0 to 7.2 | 3.4 to 6.5 | 4.5 / 8.2 | 5.2 / 9.3 |
 | OT map, no x | 3.9 to 7.2 | 3.4 to 8.9 | 3.0 / 4.2 | 4.8 / 6.7 |
 | OT map on residuals given x | 1.9 to 3.7 | 2.1 to 3.8 | 1.6 / 2.3 | 3.8 / 5.2 |
-| OT map within cells | 1.9 to 2.3 | 1.7 to 2.8 | 1.7 / 1.7 | 5.2 / 7.0 |
-| Flow, no x | 3.8 to 7.2 | 3.4 to 8.8 | 3.0 / 4.2 | 2.3 / 3.5 |
 | Flow given x, OT pairs | 1.5 to 1.8 | 1.3 to 1.7 | 1.5 / 2.0 | 1.9 / 2.2 |
 | Flow given x, random pairs | 1.4 to 1.6 | 1.4 to 1.8 | 2.7 / 5.4 | 1.8 / 2.6 |
 | Flow given x and group, OT pairs (one model) | 1.3 to 1.7 | 1.3 to 1.6 | 1.5 / 1.5 | 1.5 / 1.5 |
 | Random-pair limit (oracle) | | | 2.9 / 4.8 | 1.3 / 2.0 |
 
-- Conditioning on x accounts for most of the gain: without x, both the OT map and the flow sit 3 to 9 times above
-  the floor, with mean errors of 0.2 to 0.4 of the spread, and DiD given x does no better.
+- Conditioning on x accounts for most of the gain: without x, the OT map sits 3 to 9 times above the floor, with
+  mean errors of 0.2 to 0.4 of the spread, and DiD given x does no better.
+- The table keeps six methods. `results.csv.gz` also has the exact OT map within each cell (1.7 to 2.3 for the
+  ATT, but 5.2 and 7.0 for the ATC on the rotated design, where the controls spread beyond the tighter treated
+  sample and the nearest-neighbour extension is flat) and the flow without x (as poor as the OT map without x).
+  Both are left out because the first needs discrete covariates and the second repeats the no-x comparison.
 - On the rotated design, random pairing misses the ATT: the flow trained on random pairs lands near the population
   limit of random pairing (2.7 against 2.9 at n = 1,500, 5.4 against 4.8 at 6,000), with a mean error near 0.25 of
   the spread. OT pairs score lower than random pairs on all 20 seeds for the ATT. On the Beta cells the two pairings
@@ -171,11 +173,8 @@ map. Scores are W2 to the true counterfactual sample over a split-half floor (1.
   Sharing weights across the two groups does not appear to shrink the effects (mean errors 0.02 to 0.08).
 - The flow given x with OT pairs moves away from the floor as n grows on the rotated design (1.5 to 2.0 for the
   ATT). The floor shrinks with n while the training budget and minibatch size stay fixed, so minibatch pairing bias
-  may account for the gap.
-- Exact OT within cells is competitive for the ATT (1.7 to 2.3) but fails for the ATC on the rotated design (5.2 and
-  7.0). There the controls spread beyond the tighter treated sample, so the ATC needs extrapolation outside the
-  support of the treated map, and the nearest-neighbour extension is flat there. The flows extrapolate smoothly and
-  score lower, but the ATC rows of that design test extrapolation, not identification.
+  may account for the gap. On one rotated task (seed 0) the held-out loss levels off by step 800 (n = 1,500, where
+  it rises afterwards and early stopping keeps step 800) or 1,400 (n = 6,000), so more steps would not close it.
 - Fit times varied by a factor of up to 40 across CPU nodes for the same task, so the run times in
   `results.csv.gz` do not compare methods.
 
