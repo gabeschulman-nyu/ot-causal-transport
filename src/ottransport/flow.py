@@ -82,7 +82,7 @@ def integrate(model, y, ctx, steps=32):
     """Fixed-step RK4 from t = 0 to 1; ctx broadcasts against y."""
     h = 1.0 / steps
     for k in range(steps):
-        t = torch.full(y.shape[:-1], k * h)
+        t = torch.full(y.shape[:-1], k * h, device=y.device)
         k1 = model(y, t, ctx)
         k2 = model(y + h / 2 * k1, t + h / 2, ctx)
         k3 = model(y + h / 2 * k2, t + h / 2, ctx)
@@ -98,9 +98,10 @@ def _pair(a, b):
 
 def transport_rows(fit, y, ctx, steps=32):
     """Push outcomes y (n, d) through the flow, row i with condition features ctx[i] (no set embedding)."""
-    yt = torch.as_tensor(np.asarray(y - fit.mu, dtype=np.float32))
-    c = torch.as_tensor(np.asarray(ctx, dtype=np.float32))
-    return integrate(fit.model, yt, c, steps).numpy() + fit.mu
+    dev = next(fit.model.parameters()).device
+    yt = torch.as_tensor(np.asarray(y - fit.mu, dtype=np.float32), device=dev)
+    c = torch.as_tensor(np.asarray(ctx, dtype=np.float32), device=dev)
+    return integrate(fit.model, yt, c, steps).cpu().numpy() + fit.mu
 
 
 class FlowFit:
@@ -127,18 +128,20 @@ class FlowFit:
 
 
 def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16, batch=128, lr=1e-3,
-             sigma=0.0, coupling="minibatch", val_frac=0.1, eval_every=200, w0=None, w1=None, **kw):
+             sigma=0.0, coupling="minibatch", val_frac=0.1, eval_every=200, w0=None, w1=None, device="cpu", **kw):
     """Fit v on source controls (y0, group g0) and treated (y1, g1); outcomes centered at the mean of y0 (not
     scaled), groups coded 0..G-1, context of shape (G, p). set_size > 0 adds a DeepSets embedding of set_size
     random controls of the group.
     coupling='minibatch' pairs each minibatch by exact OT; 'group' pairs by one exact plan per group fit once on
     equal-size subsamples of its arms; 'independent' pairs at random. Weights w0, w1 (survey weights) make the
-    minibatch draws weighted, with replacement. Returns the FlowFit at the best held-out loss and diagnostics."""
+    minibatch draws weighted, with replacement. The network trains on `device`; pairing and sampling stay on the
+    CPU, so a fit is the same on any device up to floating point. Returns the FlowFit at the best held-out loss
+    and diagnostics."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     mu = y0.mean(0)
     Y0, Y1 = (np.asarray(a - mu, dtype=np.float32) for a in (y0, y1))
-    V = torch.as_tensor(np.asarray(context, dtype=np.float32))
+    V = torch.as_tensor(np.asarray(context, dtype=np.float32)).to(device)
     G, d = len(V), Y0.shape[1]
 
     def split(g):
@@ -177,15 +180,15 @@ def fit_flow(y0, g0, y1, g1, context, set_size=0, seed=0, steps=4000, groups=16,
             else:
                 i0, i1 = pick(p0[k], w0), pick(p1[k], w1)
                 a.append(Y0[i0]), b.append(Y1[i1] if coupling == "independent" else _pair(Y0[i0], Y1[i1]))
-        x0, x1 = torch.as_tensor(np.stack(a)), torch.as_tensor(np.stack(b))
-        t = torch.rand(len(ks), batch)
+        x0, x1 = torch.as_tensor(np.stack(a)).to(device), torch.as_tensor(np.stack(b)).to(device)
+        t = torch.rand(len(ks), batch).to(device)
         sets = None
         if set_size:
             sets = torch.as_tensor(np.stack([Y0[rng.choice(all0[k], set_size, replace=len(all0[k]) < set_size)]
-                                             for k in ks]))
+                                             for k in ks])).to(device)
         return x0, x1, t, V[ks], sets
 
-    model = Velocity(d, V.shape[1], set_dim=16 if set_size else 0, **kw)
+    model = Velocity(d, V.shape[1], set_dim=16 if set_size else 0, **kw).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
 

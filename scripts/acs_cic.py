@@ -47,6 +47,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
 
 from ottransport.acs import analysis_sample, draw, expansion_group, group_years, summaries
 from ottransport.cic import _exact_ot_map, _nn_extend, entropic_map, entropic_potential, w2
@@ -60,6 +61,7 @@ DESIGNS = {"main": dict(years=(2013, 2015), point=10, boot=100, placebo=50, seed
 RUNS = [(g, k, r) for g, s in DESIGNS.items() for k in ("point", "boot", "placebo") for r in range(s[k])]
 N_DRAW, MIN_CELL, EPS = 3000, 20, 0.01
 FLOW = dict(steps=4000, groups=32, batch=128, width=128, depth=3)
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # the flow and Sinkhorn; exact OT runs on the CPU
 N_COARSE, N_CELLS = 12, 48
 # cell = 4 * (6 female + 2 age band + diploma or GED) + race and ethnicity (0 white, 1 Hispanic, 2 Black, 3 other)
 FEATURES = np.array([[c // 6, (c % 6) // 2 / 2, c % 2, r == 1, r == 2, r == 3] for c in range(N_COARSE)
@@ -95,7 +97,7 @@ def exact(a, b, x):
 
 def entropic(a, b, x):
     e = EPS * float(np.trace(np.cov(a.T)))
-    return entropic_map(b, entropic_potential(a, b, e), e, x)
+    return entropic_map(b, entropic_potential(a, b, e, device=DEVICE), e, x, device=DEVICE)
 
 
 def per_cell(src, q, cell, coarse, fit):
@@ -161,7 +163,7 @@ def run_task(task_id):
     ctx = np.column_stack([np.vstack([FEATURES, FEATURES]), np.repeat([0, 1], N_CELLS)])
     flow, diag = fit_flow(Ys[np.r_[ix[0], ix[2]]], np.r_[cell[ix[0]], cell[ix[2]] + N_CELLS],
                           Ys[np.r_[ix[1], ix[3]]], np.r_[cell[ix[1]], cell[ix[3]] + N_CELLS], ctx,
-                          w0=w[np.r_[ix[0], ix[2]]], w1=w[np.r_[ix[1], ix[3]]], seed=seed, **FLOW)
+                          w0=w[np.r_[ix[0], ix[2]]], w1=w[np.r_[ix[1], ix[3]]], seed=seed, device=DEVICE, **FLOW)
     flow_sec = time.time() - t
     rows = []
     for direction, src, tgt0, tgt1, g_src in (("att", ix[:2], ix[2], ix[3], 0), ("atc", ix[2:], ix[0], ix[1], 1)):
@@ -221,8 +223,8 @@ def main():
         return aggregate(args.out)
     run_task(args.task_id).to_csv(args.out / f"rows_{args.task_id:03d}.csv", index=False)
     (args.out / f"run_metadata_{args.task_id:03d}.json").write_text(json.dumps(dict(
-        git_commit=git_commit(), run=RUNS[args.task_id], designs=DESIGNS, n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS,
-        flow=FLOW), indent=1))
+        git_commit=git_commit(), run=RUNS[args.task_id], device=DEVICE, designs=DESIGNS, n_draw=N_DRAW,
+        min_cell=MIN_CELL, eps=EPS, flow=FLOW), indent=1))
 
 
 if __name__ == "__main__":

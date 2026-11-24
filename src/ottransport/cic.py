@@ -61,14 +61,14 @@ def _nn_extend(A, TA, Q):
     return TA[ot.dist(Q, A).argmin(1)]
 
 
-def entropic_potential(A, B, eps, iters=2000, tol=1e-6):
+def entropic_potential(A, B, eps, iters=2000, tol=1e-6, device="cpu"):
     """Log-domain Sinkhorn for uniform weights and cost 1/2 |a - b|^2. Returns the dual potential g on B."""
     import torch
 
-    a, b = torch.as_tensor(A, dtype=torch.float64), torch.as_tensor(B, dtype=torch.float64)
+    a, b = (torch.as_tensor(X, dtype=torch.float64, device=device) for X in (A, B))
     C = 0.5 * torch.cdist(a, b) ** 2
     la, lb = -np.log(len(A)), -np.log(len(B))
-    f, g = torch.zeros(len(A), dtype=C.dtype), torch.zeros(len(B), dtype=C.dtype)
+    f, g = torch.zeros(len(A), dtype=C.dtype, device=device), torch.zeros(len(B), dtype=C.dtype, device=device)
     for i in range(iters):
         f = -eps * torch.logsumexp((g[None, :] - C) / eps + lb, dim=1)
         g = -eps * torch.logsumexp((f[:, None] - C) / eps + la, dim=0)
@@ -76,17 +76,17 @@ def entropic_potential(A, B, eps, iters=2000, tol=1e-6):
             row = torch.exp((f[:, None] + g[None, :] - C) / eps + la + lb).sum(1)
             if (row * len(A) - 1).abs().max() < tol:
                 break
-    return g.numpy()
+    return g.cpu().numpy()
 
 
-def entropic_map(B, g, eps, Q):
+def entropic_map(B, g, eps, Q, device="cpu"):
     """The entropic OT map of Pooladian and Niles-Weed (2021) at points Q: the barycentric projection of the
     entropic plan, T(x) = sum_j B_j softmax_j((g_j - 1/2 |x - B_j|^2) / eps). Defined at every x."""
     import torch
 
-    q, b = torch.as_tensor(Q, dtype=torch.float64), torch.as_tensor(B, dtype=torch.float64)
-    logits = (torch.as_tensor(g)[None, :] - 0.5 * torch.cdist(q, b) ** 2) / eps
-    return (torch.softmax(logits, dim=1) @ b).numpy()
+    q, b = (torch.as_tensor(X, dtype=torch.float64, device=device) for X in (Q, B))
+    logits = (torch.as_tensor(g, device=device)[None, :] - 0.5 * torch.cdist(q, b) ** 2) / eps
+    return (torch.softmax(logits, dim=1) @ b).cpu().numpy()
 
 
 def entropic_draws(B, g, eps, Q, rng):
