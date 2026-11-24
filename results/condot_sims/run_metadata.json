@@ -1,0 +1,13 @@
+{
+ "git_commits": [
+  "93af9a285744dbc490354dc48084c677a93ad09a"
+ ],
+ "n_tasks": 40,
+ "flow": {
+  "steps": 4000,
+  "groups": 12,
+  "batch": 128,
+  "width": 128,
+  "depth": 3
+ }
+}
