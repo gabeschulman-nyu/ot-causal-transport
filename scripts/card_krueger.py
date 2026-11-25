@@ -8,13 +8,14 @@ effect on the treated is New Jersey's wave-2 mean minus the counterfactual mean.
 intervals (Politis and Romano): stores are drawn without replacement in blocks of --block, the statistic is
 sqrt(b) |theta_b - theta|, and the interval is theta +/- its 95% quantile / sqrt(n).
 
-The panel also allows a check that Torous et al. could not run on repeated cross-sections: within Pennsylvania each
-store's wave-2 outcome is observed, so a map fit on the other Pennsylvania stores (leave-one-out) can be compared
-with the store's own wave-2 outcome. This checks the coupling, which the effect on the treated depends on only
-through the map applied to New Jersey's stores.
+The Pennsylvania panel supplies same-store transitions for a direct comparison with the OT plan. It also supplies
+observed wave-2 outcomes for leave-one-store-out comparisons of exact OT and paired linear regression.
 
     uv run python scripts/card_krueger.py --out results/card_krueger
     uv run --extra neural python scripts/card_krueger.py --extended-outcomes
+    uv run python scripts/card_krueger.py --check-ties 50
+    uv run python scripts/card_krueger.py --discrete-bounds
+    uv run python scripts/card_krueger.py --compare-pa
 
 The extended outcome vector also includes starting wages, soda and entree prices, and daily opening hours.
 For that analysis, distances use PA standard deviations and effects are reported in the original units.
@@ -26,8 +27,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from ot import dist
+from scipy.optimize import linprog
+from scipy.sparse import eye, kron, vstack
+from sklearn.linear_model import LinearRegression
 
-from ottransport.cic import Ctx, additive, entropic, ot_map, tensorized_cic
+from ottransport.cic import Ctx, _location, _nn_extend, additive, entropic, exact_plan, ot_map, tensorized_cic
 from ottransport.data import load_card_krueger
 from ottransport.runlog import git_commit
 
@@ -81,18 +86,150 @@ def run(d, fn, eps_scale, seed=0, *, outcomes=EMPLOYMENT, standardize=False):
     return obs.mean(0) - cf.mean(0), cf
 
 
-def pa_check(d, fn, eps_scale, *, outcomes=EMPLOYMENT, standardize=False):
-    """Leave-one-out within Pennsylvania: mean distance between each store's predicted and observed wave-2 outcome."""
+def pa_loo_errors(d, fn, eps_scale, *, outcomes=EMPLOYMENT, standardize=False):
+    """Remove both waves of each PA store and return its wave-2 errors on the fit's scale."""
     pa = d[d.nj == 0].reset_index(drop=True)
     y0, y1, labels = outcomes
-    err = []
+    errors = np.empty((len(pa), len(labels)))
     for i in range(len(pa)):
         rest, me = pa.drop(index=i), pa.iloc[[i]]
         Sc, St, _, _ = frames(rest, outcomes)
         Tc = me[y0].set_axis(labels, axis=1).assign(one=1.0, state=0)
         c = Ctx(Sc, St, Tc, labels, ["one"], standardize=standardize)
-        err.append(np.linalg.norm((predict(c, fn, eps_scale) - me[y1].to_numpy()) / c.ysd))
-    return float(np.mean(err))
+        errors[i] = (predict(c, fn, eps_scale)[0] - me[y1].to_numpy()[0]) / c.ysd
+    return errors
+
+
+def pa_check(d, fn, eps_scale, *, outcomes=EMPLOYMENT, standardize=False):
+    """Mean leave-one-out distance between predicted and observed PA wave-2 outcomes."""
+    errors = pa_loo_errors(d, fn, eps_scale, outcomes=outcomes, standardize=standardize)
+    return float(np.linalg.norm(errors, axis=1).mean())
+
+
+def paired_linear(c):
+    """Fit wave 2 on wave 1 using the paired rows of the PA training panel."""
+    model = LinearRegression().fit(c.y(c.Sc), c.y(c.St))
+    return c.out(model.predict(c.y(c.Tc)))
+
+
+def compare_pa(d, out):
+    from matplotlib.figure import Figure
+
+    pa = d[d.nj == 0]
+    Sc, St, _, _ = frames(pa)
+    c = Ctx(Sc, St, Sc, YCOLS, ["one"], standardize=False)
+    before, after, _, target_location = _location(c)
+    plan = exact_plan(before, after)
+    costs = dist(before, after)
+    row_mass = plan.sum(1)
+    matched_wave2 = c.out(target_location + (plan @ after) / row_mass[:, None])
+    observed_change = c.y(St) - c.y(Sc)
+    matched_change = matched_wave2 - c.y(Sc)
+    transitions = pd.DataFrame(dict(sheet=pa.sheet.to_numpy(), observed_cost=costs.diagonal(),
+                                    ot_cost=(plan * costs).sum(1) / row_mass))
+
+    fig = Figure(figsize=(8, 4), layout="constrained")
+    axes = fig.subplots(1, 2)
+    for j, (label, title) in enumerate(zip(YCOLS, ("Full-time", "Part-time"))):
+        observed, matched = observed_change[:, j], matched_change[:, j]
+        transitions[f"observed_change_{label}"] = observed
+        transitions[f"ot_change_{label}"] = matched
+        limits = [min(observed.min(), matched.min()), max(observed.max(), matched.max())]
+        ax = axes[j]
+        ax.plot(limits, limits, "--", color="0.6", linewidth=1)
+        ax.scatter(observed, matched, s=20, alpha=0.65)
+        ax.set(title=title, aspect="equal")
+    fig.supxlabel("Observed same-store change (employees per store)")
+    fig.supylabel("OT-matched change (employees per store)")
+
+    rows = []
+    for name, estimator in (("Exact OT", ot_map), ("Paired linear regression", paired_linear)):
+        errors = pa_loo_errors(pa, estimator, None)
+        for label, error in zip(YCOLS, errors.T):
+            rows.append(dict(method=name, outcome=label, mae=np.abs(error).mean(),
+                             rmse=np.sqrt(np.mean(error ** 2)), n_pa=len(pa)))
+    scores = pd.DataFrame(rows)
+
+    out.mkdir(parents=True, exist_ok=True)
+    transitions.to_csv(out / "pa_transitions.csv", index=False)
+    scores.to_csv(out / "pa_loo_errors.csv", index=False)
+    fig.savefig(out / "pa_transitions.png", dpi=160, bbox_inches="tight", pad_inches=0.15)
+    mean_costs = transitions[["observed_cost", "ot_cost"]].mean().to_dict()
+    (out / "run_metadata.json").write_text(json.dumps(dict(
+        git_commit=git_commit(), n_pa=len(pa), cost="squared Euclidean on wave-centered employment", **mean_costs),
+        indent=1))
+    print("Mean centered squared transport cost")
+    print(pd.Series(mean_costs).to_string())
+    print(scores.to_string(index=False))
+
+
+def check_ot_ties(d, repeats, seed=0):
+    """Refit exact employment OT after reordering PA wave 2, with wave 1 and NJ fixed.
+
+    Report the squared transport cost on the centered PA outcomes used by the solver.
+    """
+    Sc, St, Tc, obs = frames(d)
+    c = Ctx(Sc, St, Tc, YCOLS, ["one"], standardize=False)
+    before, after, target, target_location = _location(c)
+    costs = dist(before, after)
+    rng = np.random.default_rng(seed)
+    observed_mean = obs.mean(0)
+    rows = []
+    for shuffle in range(repeats + 1):
+        order = rng.permutation(len(after)) if shuffle else np.arange(len(after))
+        reordered = after[order]
+        plan = exact_plan(before, reordered)
+        mapped = (plan @ reordered) / plan.sum(1, keepdims=True)
+        counterfactual = c.out(target_location + _nn_extend(before, mapped, target))
+        ate_ft, ate_pt = observed_mean - counterfactual.mean(0)
+        rows.append(dict(shuffle=shuffle, pa_transport_cost=(plan * costs[:, order]).sum(),
+                         ate_ft=ate_ft, ate_pt=ate_pt))
+    return pd.DataFrame(rows)
+
+
+def discrete_bounds(d):
+    """Bound NJ ATT over all optimal PA plans, using shared transitions on exact overlap."""
+    Sc, St, Tc, obs = frames(d)
+    pa_before, pa_after = Sc[YCOLS].to_numpy(), St[YCOLS].to_numpy()
+    before, before_counts = np.unique(pa_before, axis=0, return_counts=True)
+    after, after_counts = np.unique(pa_after, axis=0, return_counts=True)
+    before_mass, after_mass = before_counts / len(pa_before), after_counts / len(pa_after)
+
+    nj_before = Tc[YCOLS].to_numpy()
+    matches = (nj_before[:, None, :] == before[None, :, :]).all(axis=2)
+    overlap = matches.any(axis=1)
+    n_overlap = int(overlap.sum())
+    if n_overlap == 0:
+        raise ValueError("No NJ wave-1 employment states appear in PA")
+    nj_mass = matches.sum(axis=0) / n_overlap
+    observed_mean = obs[overlap].mean(axis=0)
+
+    row_sums = kron(eye(len(before)), np.ones((1, len(after))))
+    col_sums = kron(np.ones((1, len(before))), eye(len(after)))
+    marginals = vstack((row_sums, col_sums), format="csr")
+    masses = np.concatenate((before_mass, after_mass))
+    costs = dist(before - pa_before.mean(0), after - pa_after.mean(0)).ravel()
+
+    def solve(objective, constraints, rhs):
+        result = linprog(objective, A_eq=constraints, b_eq=rhs, method="highs")
+        if not result.success:
+            raise RuntimeError(f"Discrete OT linear program failed: {result.message}")
+        return result
+
+    optimum = solve(costs, marginals, masses)
+    optimal_constraints = vstack((marginals, costs[None, :]), format="csr")
+    optimal_rhs = np.append(masses, optimum.fun)
+
+    # Divide by PA source mass to get conditional probabilities, then apply NJ state weights.
+    weights = nj_mass / before_mass
+    rows = []
+    for label, observed, values in zip(YCOLS, observed_mean, after.T):
+        objective = (weights[:, None] * values[None, :]).ravel()
+        min_cf = solve(objective, optimal_constraints, optimal_rhs).fun
+        max_cf = -solve(-objective, optimal_constraints, optimal_rhs).fun
+        rows.append(dict(outcome=label, reference_att=observed - objective @ optimum.x,
+                         lower_att=observed - max_cf, upper_att=observed - min_cf, n_nj=n_overlap))
+    return pd.DataFrame(rows), float(optimum.fun)
 
 
 def main():
@@ -101,9 +238,46 @@ def main():
     ap.add_argument("--block", type=int, default=300)
     ap.add_argument("--reps", type=int, default=2000)
     ap.add_argument("--neural", action="store_true", help="add the Monge-gap map (slow under subsampling)")
-    ap.add_argument("--extended-outcomes", action="store_true",
-                    help="add starting wage, soda and entree prices, and daily opening hours")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--extended-outcomes", action="store_true",
+                      help="add starting wage, soda and entree prices, and daily opening hours")
+    mode.add_argument("--check-ties", type=int, metavar="SHUFFLES",
+                      help="refit exact employment OT after each PA wave-2 shuffle and save the costs and effects")
+    mode.add_argument("--discrete-bounds", action="store_true",
+                      help="bound employment ATT over optimal PA plans on exact PA/NJ overlap")
+    mode.add_argument("--compare-pa", action="store_true",
+                      help="compare PA employment transitions and leave-one-out prediction errors")
     args = ap.parse_args()
+    if args.check_ties is not None:
+        if args.check_ties < 1:
+            ap.error("--check-ties requires at least one shuffle")
+        d = load_card_krueger()
+        seed = 0
+        result = check_ot_ties(d, args.check_ties, seed=seed)
+        out = args.out or Path("results/card_krueger_ties")
+        out.mkdir(parents=True, exist_ok=True)
+        result.to_csv(out / "tie_diagnostic.csv", index=False)
+        (out / "run_metadata.json").write_text(json.dumps(dict(
+            git_commit=git_commit(), n_pa=int(d.nj.eq(0).sum()), n_nj=int(d.nj.eq(1).sum()),
+            seed=seed, shuffles=args.check_ties), indent=1))
+        print(result.drop(columns="shuffle").agg(["min", "max"]).to_string())
+        return
+    if args.discrete_bounds:
+        d = load_card_krueger()
+        result, optimal_cost = discrete_bounds(d)
+        out = args.out or Path("results/card_krueger_discrete_bounds")
+        out.mkdir(parents=True, exist_ok=True)
+        result.to_csv(out / "discrete_bounds.csv", index=False)
+        (out / "run_metadata.json").write_text(json.dumps(dict(
+            git_commit=git_commit(), n_pa=int(d.nj.eq(0).sum()), n_nj=int(d.nj.eq(1).sum()),
+            n_nj_overlap=int(result.n_nj.iloc[0]), pa_transport_cost=optimal_cost,
+            assumption="PA and NJ share untreated transition probabilities conditional on wave-1 employment."),
+            indent=1))
+        print(result.to_string(index=False))
+        return
+    if args.compare_pa:
+        compare_pa(load_card_krueger(), args.out or Path("results/card_krueger_pa"))
+        return
     outcomes = EXTENDED if args.extended_outcomes else EMPLOYMENT
     y0, y1, labels = outcomes
     out = args.out or Path("results/card_krueger_extended" if args.extended_outcomes else "results/card_krueger")
