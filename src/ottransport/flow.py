@@ -240,3 +240,74 @@ def cfm(c: Ctx, group: str = "group", set_size: int = 0, seed: int = 0, **kw):
     yt = c.y(c.Tc)
     wt = np.nan_to_num(c.w(c.Tc)[0])
     return c.out(fit.transport(yt, wt, yt, np.random.default_rng(seed)))
+
+
+def fit_flow_x(y0, x0, b0, y1, x1, b1, lam=1.0, seed=0, steps=4000, groups=8, batch=256, lr=1e-3, val_frac=0.1,
+               eval_every=200, w0=None, w1=None, device="cpu", **kw):
+    """Flow given each row's own covariates: v(y, s; x), for covariates that are fixed over time.
+
+    Rows of period 0 (y0, covariates x0, pairing block b0) and period 1 (y1, x1, b1); blocks coded 0..B-1, such as
+    coarse cells by group. Each step draws `groups` blocks and `batch` rows per period in each (weighted by w0, w1
+    if given), pairs the two minibatches of a block by the exact OT plan for the cost |y - y'|^2 + lam |x - x'|^2,
+    and regresses v(y_s, s; x0) on y1 - y0. A large lam pairs rows with close covariates; within a block the pairs
+    can cross the finer cells. Outcomes are centered at the mean of y0; covariates enter as given (standardize them
+    first). Returns a FlowFit for transport_rows (row i with covariates x[i]) and diagnostics."""
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    mu = y0.mean(0)
+    Y0, Y1 = (np.asarray(a - mu, dtype=np.float32) for a in (y0, y1))
+    X0, X1 = (np.asarray(a, dtype=np.float32) for a in (x0, x1))
+    Z0, Z1 = np.hstack([Y0, np.sqrt(lam) * X0]), np.hstack([Y1, np.sqrt(lam) * X1])
+    B = int(max(b0.max(), b1.max())) + 1
+
+    def split(b):
+        tr, va = {}, {}
+        for k in range(B):
+            idx = rng.permutation(np.flatnonzero(b == k))
+            m = int(round(val_frac * len(idx)))
+            va[k], tr[k] = idx[:m], idx[m:]
+        return tr, va
+
+    (tr0, va0), (tr1, va1) = split(np.asarray(b0)), split(np.asarray(b1))
+    ok = [k for k in range(B) if min(len(tr0[k]), len(va0[k]), len(tr1[k]), len(va1[k])) > 1]
+
+    def pick(idx, w):
+        p = None if w is None else np.asarray(w, float)[idx] / np.asarray(w, float)[idx].sum()
+        return rng.choice(idx, batch, p=p, replace=p is not None or len(idx) < batch)
+
+    def draw(p0, p1, ks):
+        a, b, c = [], [], []
+        for k in ks:
+            i0, i1 = pick(p0[k], w0), pick(p1[k], w1)
+            j = exact_plan(Z0[i0], Z1[i1]).argmax(1)
+            a.append(Y0[i0]), b.append(Y1[i1][j]), c.append(X0[i0])
+        x0_, x1_, cx = (torch.as_tensor(np.stack(v)).to(device) for v in (a, b, c))
+        return x0_, x1_, torch.rand(len(ks), batch).to(device), cx
+
+    model = Velocity(Y0.shape[1], X0.shape[1], **kw).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
+
+    def loss(a, b, t, cx):
+        yt = (1 - t[..., None]) * a + t[..., None] * b
+        return ((model(yt, t, cx) - (b - a)) ** 2).sum(-1).mean()
+
+    val = [draw(va0, va1, rng.choice(ok, groups)) for _ in range(8)]
+    best, best_state, best_step, log = np.inf, None, 0, []
+    for step in range(steps + 1):
+        if step % eval_every == 0:
+            with torch.no_grad():
+                v = float(np.mean([loss(*b).item() for b in val]))
+            log.append((step, v))
+            if v < best:
+                best, best_step = v, step
+                best_state = {k: t.detach().clone() for k, t in model.state_dict().items()}
+        if step == steps:
+            break
+        opt.zero_grad()
+        loss(*draw(tr0, tr1, rng.choice(ok, groups))).backward()
+        opt.step()
+        sched.step()
+    model.load_state_dict(best_state)
+    model.eval()
+    return FlowFit(model, mu, 0), dict(best_step=best_step, best_val=best, n_blocks=len(ok), log=log)
