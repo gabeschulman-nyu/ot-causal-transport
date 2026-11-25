@@ -32,11 +32,30 @@
   "depth": 3
  },
  "git_commits": [
+  "0e23868f5a39a286ea2d8c57fdb3809166ff106d",
   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
  ],
+ "method_commits": {
+  "DiD given x": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "OT map, no x (Torous et al.)": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "OT map within cells": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "entropic map within cells": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "flow given x and group": [
+   "0e23868f5a39a286ea2d8c57fdb3809166ff106d"
+  ]
+ },
  "devices": {
   "entropic": "cuda",
-  "base": "cuda"
+  "base": "cuda",
+  "flow": "cuda"
  },
  "n_runs": 220,
  "n_tasks": 220

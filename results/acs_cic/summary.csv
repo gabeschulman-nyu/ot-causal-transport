@@ -47,18 +47,18 @@ main,atc,entropic map within cells,effect_q90_log_wage,-0.00452,-0.02755,0.03138
 main,atc,entropic map within cells,effect_share_35_hours,-0.00495,-0.00969,-4e-05,-0.00841,0.00435,0.00945,-0.00871
 main,atc,entropic map within cells,w2_cells,1.09493,0.98968,1.25429,1.15684,0.05429,1.15809,1.16036
 main,atc,entropic map within cells,w2_ratio,1.01295,0.83488,1.31179,1.10873,0.13038,1.11621,1.11139
-main,atc,flow given x and group,effect_corr,0.01347,-0.01366,0.04184,-0.0001,0.0191,0.01891,0.00299
-main,atc,flow given x and group,effect_mean_hours,-0.94066,-1.47069,-0.23305,-1.23153,0.34293,1.27746,-1.17551
-main,atc,flow given x and group,effect_mean_log_wage,0.04793,-0.02016,0.07685,0.02016,0.03767,0.04239,0.01594
-main,atc,flow given x and group,effect_q10_hours,-3.04435,-4.67812,-0.3697,-3.45692,1.03438,3.60539,-3.63344
-main,atc,flow given x and group,effect_q10_log_wage,-0.0467,-0.13112,0.01297,-0.09035,0.06087,0.1086,-0.09139
-main,atc,flow given x and group,effect_q50_hours,0.04077,-0.35823,0.62894,0.03479,0.45398,0.45076,0.08547
-main,atc,flow given x and group,effect_q50_log_wage,0.05429,-0.0096,0.10852,0.03082,0.04359,0.05303,0.03127
-main,atc,flow given x and group,effect_q90_hours,0.04397,-0.68803,0.80261,-0.11612,0.6001,0.60531,-0.09154
-main,atc,flow given x and group,effect_q90_log_wage,0.06841,-0.01506,0.13313,0.06294,0.05415,0.08268,0.06188
-main,atc,flow given x and group,effect_share_35_hours,-0.03309,-0.04089,-0.02047,-0.04119,0.00794,0.04193,-0.04134
-main,atc,flow given x and group,w2_cells,1.75434,1.55509,2.00303,1.85491,0.13434,1.85967,1.85324
-main,atc,flow given x and group,w2_ratio,1.4219,1.03427,1.69044,1.54517,0.18664,1.55618,1.51394
+main,atc,flow given x and group,effect_corr,0.00356,-0.01723,0.03034,-0.00618,0.01969,0.02045,-0.0045
+main,atc,flow given x and group,effect_mean_hours,-0.06861,-0.45036,0.46564,-0.0669,0.4012,0.40277,-0.0694
+main,atc,flow given x and group,effect_mean_log_wage,0.01325,-0.0368,0.04448,-0.00523,0.03532,0.03536,-0.00717
+main,atc,flow given x and group,effect_q10_hours,-0.63221,-1.96215,0.9529,-0.86774,0.88202,1.23101,-0.88622
+main,atc,flow given x and group,effect_q10_log_wage,0.00705,-0.06553,0.05545,-0.02875,0.06041,0.06636,-0.02546
+main,atc,flow given x and group,effect_q50_hours,0.08244,-0.34094,0.68092,0.11063,0.46929,0.47757,0.16037
+main,atc,flow given x and group,effect_q50_log_wage,-0.01549,-0.05726,0.04218,-0.0143,0.03957,0.0417,-0.02126
+main,atc,flow given x and group,effect_q90_hours,0.32991,-0.25223,1.43437,0.40276,0.65352,0.76208,0.24942
+main,atc,flow given x and group,effect_q90_log_wage,0.0055,-0.06237,0.05052,-0.0021,0.04004,0.03969,-0.00078
+main,atc,flow given x and group,effect_share_35_hours,-0.00873,-0.01533,-0.00181,-0.01023,0.00755,0.01267,-0.00824
+main,atc,flow given x and group,w2_cells,1.0727,0.95984,1.19041,1.1034,0.06199,1.1051,1.10893
+main,atc,flow given x and group,w2_ratio,1.12221,0.83319,1.36096,1.1287,0.13809,1.13695,1.09472
 main,att,DiD given x,effect_corr,0.00554,-0.00473,0.0186,-0.00077,0.00713,0.0071,-0.00028
 main,att,DiD given x,effect_mean_hours,0.05812,-0.13297,0.22021,0.01437,0.11861,0.1183,-0.00684
 main,att,DiD given x,effect_mean_log_wage,0.01058,-0.00238,0.02898,0.00148,0.00876,0.00879,0.00241
@@ -107,18 +107,18 @@ main,att,entropic map within cells,effect_q90_log_wage,0.03083,-0.0014,0.05573,0
 main,att,entropic map within cells,effect_share_35_hours,0.00906,0.00487,0.01708,0.00775,0.00436,0.00887,0.00785
 main,att,entropic map within cells,w2_cells,1.08506,1.02086,1.23602,1.15227,0.06339,1.15398,1.1509
 main,att,entropic map within cells,w2_ratio,0.9588,0.91272,1.38961,1.13059,0.1651,1.14234,1.11049
-main,att,flow given x and group,effect_corr,0.00407,-0.03217,0.0366,-0.00236,0.02197,0.02188,-0.00148
-main,att,flow given x and group,effect_mean_hours,-0.17078,-0.68441,0.40312,1.14332,0.44611,1.22565,1.13106
-main,att,flow given x and group,effect_mean_log_wage,0.05593,0.02275,0.12974,-0.01855,0.03292,0.0375,-0.01864
-main,att,flow given x and group,effect_q10_hours,-0.04229,-0.7769,0.85646,3.01332,1.14683,3.2201,3.03866
-main,att,flow given x and group,effect_q10_log_wage,0.13794,0.06531,0.23468,0.09642,0.06186,0.11422,0.09587
-main,att,flow given x and group,effect_q50_hours,-0.12018,-0.67396,0.2487,-0.04178,0.4276,0.42536,-0.06346
-main,att,flow given x and group,effect_q50_log_wage,0.02686,-0.00591,0.09264,-0.03309,0.03835,0.05036,-0.02884
-main,att,flow given x and group,effect_q90_hours,-0.59915,-1.6826,-0.03254,-0.00783,0.50085,0.49587,-0.01341
-main,att,flow given x and group,effect_q90_log_wage,0.06187,-0.00146,0.11623,-0.06449,0.05583,0.08493,-0.0629
-main,att,flow given x and group,effect_share_35_hours,0.01285,0.00433,0.02492,0.03911,0.00854,0.04001,0.03787
-main,att,flow given x and group,w2_cells,1.75481,1.62446,2.01559,1.82409,0.12927,1.82858,1.82728
-main,att,flow given x and group,w2_ratio,1.10441,0.92917,1.61612,1.50232,0.24958,1.5225,1.48929
+main,att,flow given x and group,effect_corr,0.00559,-0.02539,0.02896,0.00382,0.02051,0.02066,0.00405
+main,att,flow given x and group,effect_mean_hours,0.09179,-0.34918,0.47261,0.04215,0.33002,0.32941,0.00643
+main,att,flow given x and group,effect_mean_log_wage,0.00566,-0.01738,0.05314,0.00405,0.02485,0.02493,0.00603
+main,att,flow given x and group,effect_q10_hours,-0.00272,-0.64889,0.85383,0.68983,0.92421,1.14584,0.70366
+main,att,flow given x and group,effect_q10_log_wage,0.03871,-0.0096,0.14862,0.02755,0.04842,0.05528,0.02693
+main,att,flow given x and group,effect_q50_hours,-0.10348,-0.65163,0.25684,-0.11259,0.42591,0.4364,-0.14763
+main,att,flow given x and group,effect_q50_log_wage,-0.02432,-0.05874,0.03629,0.01408,0.03313,0.03569,0.01387
+main,att,flow given x and group,effect_q90_hours,-0.40698,-1.14406,0.19841,-0.48934,0.5887,0.76098,-0.43793
+main,att,flow given x and group,effect_q90_log_wage,0.01875,-0.03383,0.06478,-7e-05,0.0408,0.04039,-0.00472
+main,att,flow given x and group,effect_share_35_hours,0.01309,0.00571,0.02143,0.00942,0.00691,0.01164,0.00804
+main,att,flow given x and group,w2_cells,1.07684,0.98812,1.23133,1.08549,0.06204,1.08722,1.08741
+main,att,flow given x and group,w2_ratio,1.09476,0.81582,1.30289,1.10309,0.13734,1.11144,1.06697
 pre,atc,DiD given x,effect_corr,-0.00914,-0.02153,0.0041,,,,
 pre,atc,DiD given x,effect_mean_hours,-0.09513,-0.29563,0.08262,,,,
 pre,atc,DiD given x,effect_mean_log_wage,-0.0171,-0.03446,0.00149,,,,
@@ -167,18 +167,18 @@ pre,atc,entropic map within cells,effect_q90_log_wage,-0.0038,-0.03032,0.01663,,
 pre,atc,entropic map within cells,effect_share_35_hours,-0.01022,-0.01958,-0.00733,,,,
 pre,atc,entropic map within cells,w2_cells,1.09957,1.03093,1.27367,,,,
 pre,atc,entropic map within cells,w2_ratio,1.1686,0.87906,1.48519,,,,
-pre,atc,flow given x and group,effect_corr,-0.00281,-0.03525,0.01962,,,,
-pre,atc,flow given x and group,effect_mean_hours,-0.90795,-1.53079,-0.02665,,,,
-pre,atc,flow given x and group,effect_mean_log_wage,0.0291,-0.0493,0.06832,,,,
-pre,atc,flow given x and group,effect_q10_hours,-2.43813,-3.76342,-0.65291,,,,
-pre,atc,flow given x and group,effect_q10_log_wage,-0.05322,-0.13846,0.0259,,,,
-pre,atc,flow given x and group,effect_q50_hours,-0.07095,-0.58017,0.60257,,,,
-pre,atc,flow given x and group,effect_q50_log_wage,0.05751,-0.03105,0.11633,,,,
-pre,atc,flow given x and group,effect_q90_hours,0.22558,-0.52417,0.9324,,,,
-pre,atc,flow given x and group,effect_q90_log_wage,0.06479,-0.00406,0.12536,,,,
-pre,atc,flow given x and group,effect_share_35_hours,-0.03204,-0.05008,-0.01689,,,,
-pre,atc,flow given x and group,w2_cells,1.75427,1.53552,1.98224,,,,
-pre,atc,flow given x and group,w2_ratio,1.40363,0.99963,1.88694,,,,
+pre,atc,flow given x and group,effect_corr,-0.00082,-0.02935,0.02408,,,,
+pre,atc,flow given x and group,effect_mean_hours,-0.11746,-0.55123,0.61872,,,,
+pre,atc,flow given x and group,effect_mean_log_wage,-0.00749,-0.07021,0.02523,,,,
+pre,atc,flow given x and group,effect_q10_hours,-0.10825,-1.91702,1.39068,,,,
+pre,atc,flow given x and group,effect_q10_log_wage,-0.05021,-0.10724,0.04673,,,,
+pre,atc,flow given x and group,effect_q50_hours,-0.04048,-0.5364,0.64893,,,,
+pre,atc,flow given x and group,effect_q50_log_wage,0.00462,-0.07468,0.04397,,,,
+pre,atc,flow given x and group,effect_q90_hours,0.43119,-0.26867,1.33077,,,,
+pre,atc,flow given x and group,effect_q90_log_wage,0.02987,-0.05106,0.06483,,,,
+pre,atc,flow given x and group,effect_share_35_hours,-0.00874,-0.02658,-0.00022,,,,
+pre,atc,flow given x and group,w2_cells,1.06416,0.97461,1.16741,,,,
+pre,atc,flow given x and group,w2_ratio,1.06418,0.8784,1.3457,,,,
 pre,att,DiD given x,effect_corr,0.00793,0.00072,0.01591,,,,
 pre,att,DiD given x,effect_mean_hours,-0.0942,-0.24595,0.07769,,,,
 pre,att,DiD given x,effect_mean_log_wage,-0.01871,-0.03723,0.00267,,,,
@@ -227,15 +227,15 @@ pre,att,entropic map within cells,effect_q90_log_wage,0.00834,-0.01722,0.05288,,
 pre,att,entropic map within cells,effect_share_35_hours,0.00481,-0.00057,0.01002,,,,
 pre,att,entropic map within cells,w2_cells,1.10733,1.01649,1.22976,,,,
 pre,att,entropic map within cells,w2_ratio,1.07351,0.94085,1.36808,,,,
-pre,att,flow given x and group,effect_corr,0.00127,-0.01923,0.04223,,,,
-pre,att,flow given x and group,effect_mean_hours,-0.19061,-0.64737,0.32731,,,,
-pre,att,flow given x and group,effect_mean_log_wage,0.03633,-0.02165,0.13091,,,,
-pre,att,flow given x and group,effect_q10_hours,0.02812,-1.19219,0.69371,,,,
-pre,att,flow given x and group,effect_q10_log_wage,0.08956,-0.01658,0.15018,,,,
-pre,att,flow given x and group,effect_q50_hours,-0.02222,-0.64608,0.42427,,,,
-pre,att,flow given x and group,effect_q50_log_wage,0.07935,0.00432,0.1497,,,,
-pre,att,flow given x and group,effect_q90_hours,-0.35596,-1.07685,0.29502,,,,
-pre,att,flow given x and group,effect_q90_log_wage,-0.00032,-0.05995,0.12936,,,,
-pre,att,flow given x and group,effect_share_35_hours,0.00761,-0.00531,0.02097,,,,
-pre,att,flow given x and group,w2_cells,1.65279,1.49183,1.98458,,,,
-pre,att,flow given x and group,w2_ratio,1.13454,0.9088,1.49093,,,,
+pre,att,flow given x and group,effect_corr,-0.00326,-0.02633,0.03782,,,,
+pre,att,flow given x and group,effect_mean_hours,0.01906,-0.57134,0.38154,,,,
+pre,att,flow given x and group,effect_mean_log_wage,-0.03306,-0.07792,0.03679,,,,
+pre,att,flow given x and group,effect_q10_hours,0.12707,-0.99525,0.67665,,,,
+pre,att,flow given x and group,effect_q10_log_wage,-0.02749,-0.12972,0.02266,,,,
+pre,att,flow given x and group,effect_q50_hours,-0.02903,-0.67181,0.43223,,,,
+pre,att,flow given x and group,effect_q50_log_wage,0.00257,-0.06285,0.04981,,,,
+pre,att,flow given x and group,effect_q90_hours,-0.22002,-0.79812,0.4541,,,,
+pre,att,flow given x and group,effect_q90_log_wage,-0.04003,-0.07261,0.05973,,,,
+pre,att,flow given x and group,effect_share_35_hours,0.00493,-0.00574,0.01725,,,,
+pre,att,flow given x and group,w2_cells,1.00984,0.95603,1.20406,,,,
+pre,att,flow given x and group,w2_ratio,1.01997,0.8444,1.44023,,,,
