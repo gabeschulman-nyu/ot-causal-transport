@@ -182,6 +182,44 @@ Findings:
   flow matches them on W2 but misses the mean hours by 0.33 to 0.48 (RMSE) and the mean log wage by up to 0.03, the
   same extra spread as in its placebo.
 
+## ACS: the flow given each worker's covariates
+
+`results/acs_flow_x` (commit d879e06; summaries from 78dab31). The flow above conditions on the 48 cells. Here it
+conditions on each row's own covariates (age in years, sex, detailed education, Hispanic and Mexican origin, race,
+citizenship type and the group, all fixed before 2014). Minibatches are drawn within the 12 sex x age band x
+education cells of each group and paired by exact OT on the outcomes and the standardized covariates (weight 1 on
+the covariates), so a pair can cross the 48 finer cells. The runs repeat the samples, placebos and held-out splits
+of the two sections above (`summary_cic.csv`, `summary_holdout.csv`); the scores are the same.
+
+| Direction | Hours | Log wage | 35+ hours (points) | Placebo mean (sd): hours | Placebo sd: log wage | Placebo mean: 35+ hours | Placebo W2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ATT | +0.07 (-0.22, 0.33) | +0.014 (-0.021, 0.038) | +0.9 (0.4, 2.1) | -0.01 (0.27) | 0.022 | +0.7 | 1.07 |
+| ATC | +0.02 (-0.24, 0.22) | +0.010 (-0.016, 0.034) | -0.5 (-1.0, 0.0) | +0.01 (0.26) | 0.023 | -0.8 | 1.07 |
+
+Before the expansion (2011 to 2013, ATT): -0.10 hours (-0.33, 0.20), -0.020 in log wage (-0.038, 0.002).
+
+Held out (RMSE over 10 splits of the error in mean hours, then mean W2 within cells):
+
+| Held out | Group | RMSE: hours | RMSE: log wage | W2 within cells |
+| --- | --- | --- | --- | --- |
+| rows | control | 0.24 | 0.013 | 1.14 |
+| rows | treated | 0.13 | 0.016 | 1.11 |
+| states | control | 0.12 | 0.008 | 1.22 |
+| states | treated | 0.17 | 0.017 | 1.13 |
+
+Findings:
+
+- The estimates agree with the other methods: no clear effect on mean hours or mean log wage, and a 35+ hours
+  estimate of the same size and sign as its placebo mean (+0.7 and -0.8 points), as for DiD, the entropic map and
+  the cell flow.
+- On the placebo the covariate flow's within-cell W2 ratio is as low as any method's (1.07 in both directions,
+  against 1.07 to 1.16), and its placebo sd in mean hours (0.26 to 0.27) is lower than the cell flow's (0.33 to
+  0.40) and about twice that of DiD and the OT maps.
+- On held-out data it is close to DiD and the OT maps (RMSE in mean hours 0.12 to 0.24, against 0.33 to 0.48 for
+  the cell flow), with W2 ratios of 1.11 to 1.22.
+- The best validation loss came at the last or near-last step (3,400 to 4,000 of 4,000) in about 60% of fits, so
+  longer training may help.
+
 ## Conditional changes-in-changes: simulations
 
 `results/condot_sims` (commit 93af9a2) and `results/condot_rotated` (commit 7458915); setup and methods in
