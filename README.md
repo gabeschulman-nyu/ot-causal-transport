@@ -13,7 +13,8 @@ Notion.
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/). Python and all package versions are pinned by `.python-version` and
-`uv.lock`. Everything runs on a laptop CPU.
+`uv.lock`. Everything runs on a laptop CPU. The `gpu` extra installs CUDA PyTorch for cluster jobs
+(`docs/cluster.md`).
 
 ```bash
 make setup        # uv sync --frozen with CPU PyTorch

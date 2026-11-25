@@ -1,4 +1,5 @@
 .venv/
+.venv-gpu/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
@@ -6,6 +7,5 @@ data/*
 !data/README.md
 results/smoke/
 .DS_Store
-slurm/*.out
 slurm/*.out
 results/entropic_study/*/tasks/

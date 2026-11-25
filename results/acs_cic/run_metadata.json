@@ -1,0 +1,62 @@
+{
+ "designs": {
+  "main": {
+   "years": [
+    2013,
+    2015
+   ],
+   "point": 10,
+   "boot": 100,
+   "placebo": 50,
+   "seed": 0
+  },
+  "pre": {
+   "years": [
+    2011,
+    2013
+   ],
+   "point": 10,
+   "boot": 50,
+   "placebo": 0,
+   "seed": 10000
+  }
+ },
+ "n_draw": 3000,
+ "min_cell": 20,
+ "eps": 0.01,
+ "flow": {
+  "steps": 4000,
+  "groups": 32,
+  "batch": 128,
+  "width": 128,
+  "depth": 3
+ },
+ "git_commits": [
+  "0e23868f5a39a286ea2d8c57fdb3809166ff106d",
+  "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+ ],
+ "method_commits": {
+  "DiD given x": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "OT map, no x (Torous et al.)": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "OT map within cells": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "entropic map within cells": [
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "flow given x and group": [
+   "0e23868f5a39a286ea2d8c57fdb3809166ff106d"
+  ]
+ },
+ "devices": {
+  "entropic": "cuda",
+  "base": "cuda",
+  "flow": "cuda"
+ },
+ "n_runs": 220,
+ "n_tasks": 220
+}

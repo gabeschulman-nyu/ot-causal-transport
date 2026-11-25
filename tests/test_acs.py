@@ -1,4 +1,9 @@
+import sys
+from pathlib import Path
+
+import numpy as np
 import pandas as pd
+import pytest
 
 from ottransport.acs import analysis_sample, expansion_group
 from ottransport.data import ACS_STATES
@@ -19,18 +24,26 @@ def test_analysis_sample_keeps_low_education_citizens_in_kept_states():
 
 
 def test_placebo_cells_use_control_states_only():
-    import sys
-    from pathlib import Path
-
     import numpy as np
 
-    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-    from acs_transport import cells
+    from ottransport.acs import group_years
 
     states = ["ny", "ca", "tx", "fl", "ga", "al"]
     d = pd.DataFrame(dict(state=np.repeat(states, 4), period=np.tile([0, 1], 12),
                           group=np.repeat(["treated", "treated", "control", "control", "control", "control"], 4)))
-    c0, c1, t0, t1 = cells(d, "placebo", np.random.default_rng(0))
+    c0, c1, t0, t1 = group_years(d, "placebo", np.random.default_rng(0))
     used = set(d.state[np.concatenate([c0, c1, t0, t1])])
     assert used == {"tx", "fl", "ga", "al"} and not set(d.state[c0]) & set(d.state[t0])
     assert (d.period[c1] == 1).all() and (d.period[t0] == 0).all()
+
+
+def test_flow_prediction_pushes_the_target_rows(monkeypatch):
+    pytest.importorskip("torch")
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+    import acs_cic
+
+    monkeypatch.setattr(acs_cic, "transport_rows", lambda fit, y, ctx: y)
+    Y, q = np.arange(40.0).reshape(20, 2), np.array([17, 3, 11, 5])
+    out = acs_cic.predict("flow given x and group", Y, np.ones(20), np.zeros(20, int), np.zeros(20, int), None, q,
+                          None, 0, None)
+    np.testing.assert_array_equal(out, Y[q])

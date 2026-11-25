@@ -17,6 +17,9 @@ dependencies = [
 neural = [
     "torch>=2.4",
 ]
+gpu = [
+    "torch>=2.4",
+]
 singlecell = [
     "anndata>=0.12.19",
     "h5py>=3.16.0",
@@ -36,10 +39,22 @@ packages = ["src/ottransport"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+# Linux gets CPU PyTorch with the neural extra and the CUDA 12.6 build (V100, A100, L40S) with the gpu extra.
+[tool.uv]
+conflicts = [[{ extra = "neural" }, { extra = "gpu" }]]
+
 [tool.uv.sources]
-torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torch = [
+    { index = "pytorch-cpu", extra = "neural", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu126", extra = "gpu", marker = "sys_platform == 'linux'" },
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
 explicit = true

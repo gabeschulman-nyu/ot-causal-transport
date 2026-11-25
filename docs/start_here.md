@@ -95,7 +95,7 @@ def my_estimator(c: Ctx):
 ## Running it
 
 ```bash
-make setup     # uv sync with CPU PyTorch
+make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
 make test      # a couple of minutes
 make smoke     # the synthetic demo, a few minutes
 make notebook  # the start-here notebook
@@ -114,17 +114,20 @@ Each item is sized for one person and one pull request.
    estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
    compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
    wave 1.
-3. Conditional neural map: fit the Monge-gap map conditioned on covariates (chain, ownership and region in Card and
-   Krueger), in the spirit of CondOT (Bunne et al. 2022), and compare it with the same map fit separately per
-   covariate cell.
+3. Conditional map: `docs/condot.md` sets out conditional changes-in-changes, CondOT (Bunne et al. 2022) and OT
+   conditional flow matching (`ottransport.flow`). `scripts/condot_sims.py` compares them on a simulation with six
+   covariate cells (`results/condot_sims`, summary in `docs/results.md`). Next: the flow on Card and Krueger (chain,
+   ownership and region) and on the ACS.
 4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
    of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
    files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
    status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
    workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
    writes sample sizes and the difference-in-differences first stage (`results/acs_design`), and
-   `scripts/acs_transport.py` runs the changes-in-changes estimators on the worker outcomes with a placebo on the
-   control states (`results/acs_transport`, summary in `docs/results.md`). Next: the conditional map.
+   `scripts/acs_cic.py` runs conditional changes-in-changes on the worker outcomes in 48 covariate cells, with state
+   resamples, a placebo on the control states and a 2011 to 2013 placebo period (`results/acs_cic`, summary in
+   `docs/results.md`). `scripts/acs_holdout.py` scores each method on held-out rows and held-out states. `scripts/acs_flow_x.py` runs the flow
+   given each worker's own covariates on the same samples (`results/acs_flow_x`).
 
 ## Rules
 

@@ -8,7 +8,9 @@ https://app.notion.com/p/40f083defa0981e39960de10653f7e4d
 
 ## Commands
 
-- `make setup` (`uv sync --frozen --extra neural`): pinned environment. Never edit `uv.lock` by hand; use `uv add`.
+- `make setup` (`uv sync --frozen --extra neural`): pinned environment, CPU PyTorch. The `gpu` extra (CUDA
+  PyTorch) conflicts with `neural`; GPU jobs set `TORCH_BUILD=gpu` for `slurm/run.sbatch`. Never edit `uv.lock` by
+  hand; use `uv add`.
 - `make test`, `make smoke` (synthetic, a few minutes), `make notebook`.
 - Data live in `data/` or in `$OT_DATA_DIR`; on BigPurple `data/card_krueger` links to `/gpfs/scratch/gs4342/ot_data/card_krueger`.
 - Cluster jobs: `slurm/run.sbatch` runs any script (`{task}` = array index). `docs/cluster.md` lists the command
@@ -23,7 +25,8 @@ https://app.notion.com/p/40f083defa0981e39960de10653f7e4d
 - Work on a branch per task and open a pull request. No force pushes; no pushes to `main` without Gabe.
 - Results record their git commit in `run_metadata*.json`. Do not commit results from a dirty tree.
 - New changes-in-changes estimators take a `Ctx` and return predicted Y(1) draws (`cic.py`). Keep the method set
-  small: DiD and CiC per coordinate (baselines), OT map (Torous et al.), entropic map, Monge-gap map.
+  small: DiD and CiC per coordinate (baselines), OT map (Torous et al.), entropic map, Monge-gap map, OT
+  conditional flow (`flow.py`, ported from tahoe-cic-flow).
 - Replications of Torous et al. use outcomes in their own units (`Ctx(..., standardize=False)`), as the paper does.
 - Exact OT goes through `cic.exact_plan`, which raises POT's iteration cap and checks optimality.
 - Earlier studies live in `gabeschulman-nyu/ot-causal-transport-archive` at the tags `archive/early-studies` (benchmark, matching costs, couplings, ACTG method studies)
