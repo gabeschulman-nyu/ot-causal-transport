@@ -1,0 +1,30 @@
+{
+ "kinds": [
+  "rows",
+  "states"
+ ],
+ "splits": 10,
+ "hold": 0.2,
+ "years": [
+  2013,
+  2015
+ ],
+ "n_draw": 3000,
+ "min_cell": 20,
+ "eps": 0.01,
+ "flow": {
+  "steps": 4000,
+  "groups": 32,
+  "batch": 128,
+  "width": 128,
+  "depth": 3
+ },
+ "git_commits": [
+  "1309372be1025e50082935f84f89cc00cc18c669"
+ ],
+ "devices": {
+  "base": "cuda",
+  "entropic": "cuda"
+ },
+ "n_runs": 20
+}

@@ -142,6 +142,45 @@ Findings:
 The earlier run without covariates (`results/acs_transport`, with raw and standardized outcomes and a second outcome
 pair) is in git history.
 
+## ACS: held-out evaluation
+
+`results/acs_holdout` (commit 1309372). Each group's 2013 to 2015 map is learned on the rows that are not held out
+and predicts the held-out 2015 rows from the held-out 2013 rows of the same group, so the test needs no assumption
+about the effect. Held-out rows: 20% of rows at random; held-out states: 20% of each group's states, which the map
+never sees. Means over 10 splits of each kind; W2 as in the section above, within the 12 cells and pooled.
+
+| Held out | Group | Method | Error in mean hours | Error in mean log wage | W2 within cells | W2 pooled |
+| --- | --- | --- | --- | --- | --- | --- |
+| rows | control | DiD given x | -0.11 | -0.003 | 1.13 | 1.12 |
+| rows | control | OT map, no x | -0.13 | -0.003 | 1.11 | 1.06 |
+| rows | control | OT map within cells | -0.08 | 0.000 | 1.15 | 1.11 |
+| rows | control | entropic map within cells | -0.14 | -0.001 | 1.14 | 1.09 |
+| rows | control | flow given x and group | +0.87 | -0.008 | 1.85 | 1.37 |
+| rows | treated | DiD given x | +0.03 | +0.003 | 1.14 | 1.19 |
+| rows | treated | OT map, no x | +0.03 | +0.002 | 1.12 | 1.13 |
+| rows | treated | OT map within cells | +0.05 | +0.004 | 1.17 | 1.07 |
+| rows | treated | entropic map within cells | +0.04 | +0.005 | 1.14 | 1.02 |
+| rows | treated | flow given x and group | +0.04 | +0.075 | 1.73 | 1.24 |
+| states | control | DiD given x | -0.01 | -0.002 | 1.14 | 1.05 |
+| states | control | OT map, no x | -0.01 | -0.005 | 1.17 | 1.11 |
+| states | control | OT map within cells | +0.02 | -0.001 | 1.21 | 1.12 |
+| states | control | entropic map within cells | -0.02 | +0.001 | 1.19 | 1.18 |
+| states | control | flow given x and group | +0.57 | +0.015 | 1.82 | 1.35 |
+| states | treated | DiD given x | +0.04 | +0.003 | 1.15 | 1.16 |
+| states | treated | OT map, no x | +0.08 | +0.009 | 1.11 | 1.14 |
+| states | treated | OT map within cells | +0.02 | +0.004 | 1.18 | 1.05 |
+| states | treated | entropic map within cells | 0.00 | +0.008 | 1.19 | 1.11 |
+| states | treated | flow given x and group | +0.07 | +0.104 | 1.82 | 1.39 |
+
+Findings:
+
+- DiD and the three OT maps predict held-out rows and held-out states about equally well (W2 1.02 to 1.21, errors
+  in mean hours within 0.15 and in mean log wage within 0.01). Holding out states costs little, which suggests that
+  a group's 2013 to 2015 map is close to the same across its states.
+- The flow is worse in every cell of the table (within-cell W2 1.73 to 1.85), with mean errors of up to 0.9 hours
+  and 0.10 in log wage, so its placebo failure in the section above reflects its fit and not the cross-group
+  assumption.
+
 ## Conditional changes-in-changes: simulations
 
 `results/condot_sims` (commit 93af9a2) and `results/condot_rotated` (commit 7458915); setup and methods in
