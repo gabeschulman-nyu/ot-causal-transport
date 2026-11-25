@@ -19,18 +19,14 @@ def test_analysis_sample_keeps_low_education_citizens_in_kept_states():
 
 
 def test_placebo_cells_use_control_states_only():
-    import sys
-    from pathlib import Path
-
     import numpy as np
 
-    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-    from acs_transport import cells
+    from ottransport.acs import group_years
 
     states = ["ny", "ca", "tx", "fl", "ga", "al"]
     d = pd.DataFrame(dict(state=np.repeat(states, 4), period=np.tile([0, 1], 12),
                           group=np.repeat(["treated", "treated", "control", "control", "control", "control"], 4)))
-    c0, c1, t0, t1 = cells(d, "placebo", np.random.default_rng(0))
+    c0, c1, t0, t1 = group_years(d, "placebo", np.random.default_rng(0))
     used = set(d.state[np.concatenate([c0, c1, t0, t1])])
     assert used == {"tx", "fl", "ga", "al"} and not set(d.state[c0]) & set(d.state[t0])
     assert (d.period[c1] == 1).all() and (d.period[t0] == 0).all()

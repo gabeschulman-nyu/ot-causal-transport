@@ -133,6 +133,51 @@ Findings:
 - (log wage, log income) has no atom and gives the same picture: mean effects near zero with intervals of about
   plus or minus 0.05, and no raw-unit bias, since both coordinates have similar scales.
 
+## Conditional changes-in-changes: simulations
+
+`results/condot_sims` (commit 93af9a2) and `results/condot_rotated` (commit 7458915); setup and methods in
+`docs/condot.md`. Six covariate cells, x = (x1, x2) with x1 in {0, 1} and x2 in {0, 1, 2}, with more treated units
+in the high cells; the period-1 map and the effect change with x. The ATT row predicts the treated group's period-1
+Y(0) with a map learned on the controls; the ATC row predicts the controls' period-1 Y(1) with the treated group's
+map. Scores are W2 to the true counterfactual sample over a split-half floor (1.0 is the noise floor), medians over
+10 seeds. Flows use 4,000 steps, 12 conditions of 128 points per step, and a width-128, depth-3 network.
+
+- `condot_sims`: Beta latents, a map with a cell-dependent rotation, scale, shift and a tanh term; designs
+  "mirrored" and "shifted", n = 1,500 and 6,000 per group and period. Ranges below are over the four settings.
+- `condot_rotated`: Gaussian latents within each cell, controls long along one axis, treated tighter and moved
+  along that axis; the map is affine with its axes turned 0.6 to 1.1 radians from the controls' axes. Random pairing
+  then converges to a flow with a rotation that the OT map lacks. "Random-pair limit" applies that population flow,
+  computed from the true laws.
+
+| Method | Cells, ATT | Cells, ATC | Rotated, ATT (1,500 / 6,000) | Rotated, ATC (1,500 / 6,000) |
+| --- | --- | --- | --- | --- |
+| DiD given x | 3.0 to 7.2 | 3.4 to 6.5 | 4.5 / 8.2 | 5.2 / 9.3 |
+| OT map, no x | 3.9 to 7.2 | 3.4 to 8.9 | 3.0 / 4.2 | 4.8 / 6.7 |
+| OT map on residuals given x | 1.9 to 3.7 | 2.1 to 3.8 | 1.6 / 2.3 | 3.8 / 5.2 |
+| Flow given x, OT pairs | 1.5 to 1.8 | 1.3 to 1.7 | 1.5 / 2.0 | 1.9 / 2.2 |
+| Flow given x, random pairs | 1.4 to 1.6 | 1.4 to 1.8 | 2.7 / 5.4 | 1.8 / 2.6 |
+| Flow given x and group, OT pairs (one model) | 1.3 to 1.7 | 1.3 to 1.6 | 1.5 / 1.5 | 1.5 / 1.5 |
+| Random-pair limit (oracle) | | | 2.9 / 4.8 | 1.3 / 2.0 |
+
+- Conditioning on x accounts for most of the gain: without x, the OT map sits 3 to 9 times above the floor, with
+  mean errors of 0.2 to 0.4 of the spread, and DiD given x does no better.
+- The table keeps six methods. `results.csv.gz` also has the exact OT map within each cell (1.7 to 2.3 for the
+  ATT, but 5.2 and 7.0 for the ATC on the rotated design, where the controls spread beyond the tighter treated
+  sample and the nearest-neighbour extension is flat) and the flow without x (as poor as the OT map without x).
+  Both are left out because the first needs discrete covariates and the second repeats the no-x comparison.
+- On the rotated design, random pairing misses the ATT: the flow trained on random pairs lands near the population
+  limit of random pairing (2.7 against 2.9 at n = 1,500, 5.4 against 4.8 at 6,000), with a mean error near 0.25 of
+  the spread. OT pairs score lower than random pairs on all 20 seeds for the ATT. On the Beta cells the two pairings
+  tie, which suggests that design's maps are too close to the transport maps that random pairing reaches.
+- The joint model in (x, group) scores 1.3 to 1.7 throughout and is the best or close to the best in every column.
+  Sharing weights across the two groups does not appear to shrink the effects (mean errors 0.02 to 0.08).
+- The flow given x with OT pairs moves away from the floor as n grows on the rotated design (1.5 to 2.0 for the
+  ATT). The floor shrinks with n while the training budget and minibatch size stay fixed, so minibatch pairing bias
+  may account for the gap. On one rotated task (seed 0) the held-out loss levels off by step 800 (n = 1,500, where
+  it rises afterwards and early stopping keeps step 800) or 1,400 (n = 6,000), so more steps would not close it.
+- Fit times varied by a factor of up to 40 across CPU nodes for the same task, so the run times in
+  `results.csv.gz` do not compare methods.
+
 ## GP-smoothed OT (Gabriel)
 
 `results/gp_runs.csv.gz` (commit cb14302; 20 seeds per setting; Card and Krueger baselines from
