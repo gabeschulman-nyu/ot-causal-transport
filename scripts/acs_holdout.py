@@ -9,8 +9,9 @@ test.
 Kinds, 10 splits each:
   rows:   20% of the rows of each group and year, at random.
   states: 20% of each group's states, so the held-out rows come from states the map never saw.
-Samples, methods and scores as in acs_cic.py; the held-out first-year rows are reweighted to the held-out second
-year's cell shares. error_* is the observed summary minus the predicted one, so zero is a perfect prediction.
+Samples, methods, parts and scores as in acs_cic.py (--aggregate also keeps earlier rows of methods not rerun); the
+held-out first-year rows are reweighted to the held-out second year's cell shares. error_* is the observed summary
+minus the predicted one, so zero is a perfect prediction.
 
     OT_DATA_DIR=<data> uv run python scripts/acs_holdout.py --part base --task-id 0 --out results/acs_holdout
     OT_DATA_DIR=<data> uv run python scripts/acs_holdout.py --part entropic --task-id 0 --out results/acs_holdout
@@ -24,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from acs_cic import (DEVICE, EPS, FEATURES, FLOW, METHODS, MIN_CELL, N_CELLS, N_DRAW, PARTS, YCOLS, predict, sample,
-                     scores)
+                     scores, with_previous)
 
 from ottransport.acs import summaries
 from ottransport.flow import fit_flow
@@ -88,7 +89,9 @@ def run_task(task_id, part):
 
 
 def aggregate(out):
+    metas = [json.loads(p.read_text()) for p in sorted(out.glob("run_metadata_*.json"))]
     r = pd.concat([pd.read_csv(p) for p in sorted(out.glob("rows_*.csv"))], ignore_index=True)
+    r, method_commits, devices = with_previous(out, r, metas)
     done = r.groupby(["kind", "rep"]).method.nunique()
     if len(done) != len(RUNS) or (done != len(METHODS)).any():
         raise SystemExit(f"incomplete: {len(done)} of {len(RUNS)} runs, {int((done != len(METHODS)).sum())} partial")
@@ -100,9 +103,8 @@ def aggregate(out):
                          v.apply(lambda x: np.sqrt(np.mean(x ** 2))).rename("rmse")], axis=1).reset_index()
     r.to_csv(out / "runs.csv.gz", index=False)
     summary.round(5).to_csv(out / "summary.csv", index=False)
-    metas = [json.loads(p.read_text()) for p in sorted(out.glob("run_metadata_*.json"))]
-    meta = dict(metas[0], git_commits=sorted({m["git_commit"] for m in metas}),
-                devices={m["part"]: m["device"] for m in metas}, n_runs=len(done))
+    meta = dict(metas[0], git_commits=sorted({c for v in method_commits.values() for c in v}),
+                method_commits=method_commits, devices=devices, n_runs=len(done))
     for k in ("git_commit", "run", "part", "device"):
         meta.pop(k)
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=1))
