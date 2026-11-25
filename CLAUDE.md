@@ -8,7 +8,9 @@ https://app.notion.com/p/40f083defa0981e39960de10653f7e4d
 
 ## Commands
 
-- `make setup` (`uv sync --frozen --extra neural`): pinned environment. Never edit `uv.lock` by hand; use `uv add`.
+- `make setup` (`uv sync --frozen --extra neural`): pinned environment, CPU PyTorch. The `gpu` extra (CUDA
+  PyTorch) conflicts with `neural`; GPU jobs set `TORCH_BUILD=gpu` for `slurm/run.sbatch`. Never edit `uv.lock` by
+  hand; use `uv add`.
 - `make test`, `make smoke` (synthetic, a few minutes), `make notebook`.
 - Data live in `data/` or in `$OT_DATA_DIR`; on BigPurple `data/card_krueger` links to `/gpfs/scratch/gs4342/ot_data/card_krueger`.
 - Cluster jobs: `slurm/run.sbatch` runs any script (`{task}` = array index). `docs/cluster.md` lists the command

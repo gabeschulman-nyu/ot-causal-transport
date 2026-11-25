@@ -95,7 +95,7 @@ def my_estimator(c: Ctx):
 ## Running it
 
 ```bash
-make setup     # uv sync with CPU PyTorch
+make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
 make test      # a couple of minutes
 make smoke     # the synthetic demo, a few minutes
 make notebook  # the start-here notebook
