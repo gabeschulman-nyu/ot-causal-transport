@@ -1,0 +1,43 @@
+{
+ "designs": {
+  "main": {
+   "years": [
+    2013,
+    2015
+   ],
+   "point": 10,
+   "boot": 100,
+   "placebo": 50,
+   "seed": 0
+  },
+  "pre": {
+   "years": [
+    2011,
+    2013
+   ],
+   "point": 10,
+   "boot": 50,
+   "placebo": 0,
+   "seed": 10000
+  }
+ },
+ "n_draw": 3000,
+ "min_cell": 20,
+ "eps": 0.01,
+ "flow": {
+  "steps": 4000,
+  "groups": 32,
+  "batch": 128,
+  "width": 128,
+  "depth": 3
+ },
+ "git_commits": [
+  "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+ ],
+ "devices": {
+  "entropic": "cuda",
+  "base": "cuda"
+ },
+ "n_runs": 220,
+ "n_tasks": 220
+}

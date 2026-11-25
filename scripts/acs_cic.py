@@ -34,7 +34,7 @@ Methods, each using every row of the source group:
 A cell with fewer than 20 source rows in either year borrows its sex x age x education cell for the cell methods.
 Each method draws from its own random stream (seeded by the run and the method), so a method's numbers do not depend
 on which other methods run with it. The methods run in two parts with the same samples: --part base (DiD, both exact
-OT maps and the flow, on CPUs) and --part entropic (on a GPU when one is available).
+OT maps and the flow) and --part entropic. Both use a GPU when one is available.
 
 Scores: W2 from the counterfactual to the target's observed second year over the W2 between two draws of the
 observed sample (3,000 each), overall and within the 12 sex x age x education cells (500 each, averaged with weights
