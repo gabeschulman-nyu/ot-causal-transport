@@ -95,7 +95,7 @@ def my_estimator(c: Ctx):
 ## Running it
 
 ```bash
-make setup     # uv sync with CPU PyTorch
+make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
 make test      # a couple of minutes
 make smoke     # the synthetic demo, a few minutes
 make notebook  # the start-here notebook
@@ -125,8 +125,9 @@ Each item is sized for one person and one pull request.
    status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
    workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
    writes sample sizes and the difference-in-differences first stage (`results/acs_design`), and
-   `scripts/acs_transport.py` runs the changes-in-changes estimators on the worker outcomes with a placebo on the
-   control states (`results/acs_transport`, summary in `docs/results.md`). Next: the conditional map.
+   `scripts/acs_cic.py` runs conditional changes-in-changes on the worker outcomes in 48 covariate cells, with state
+   resamples, a placebo on the control states and a 2011 to 2013 placebo period (`results/acs_cic`, summary in
+   `docs/results.md`). `scripts/acs_holdout.py` scores each method on held-out rows and held-out states.
 
 ## Rules
 

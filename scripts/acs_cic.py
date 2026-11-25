@@ -32,12 +32,19 @@ Methods, each using every row of the source group:
   flow given x and group: one OT conditional flow (flow.py) with conditions (cell, group), fit on both groups with
       person weights in its minibatch draws; one fit gives both directions.
 A cell with fewer than 20 source rows in either year borrows its sex x age x education cell for the cell methods.
+Each method draws from its own random stream (seeded by the run and the method), so a method's numbers do not depend
+on which other methods run with it. The methods run in three parts with the same samples: --part base (DiD and both
+exact OT maps), --part flow and --part entropic; the flow and the entropic map use a GPU when one is available.
+--aggregate keeps the rows of an earlier runs.csv.gz for every method that the new rows files do not include, so
+one part can be rerun alone.
 
 Scores: W2 from the counterfactual to the target's observed second year over the W2 between two draws of the
 observed sample (3,000 each), overall and within the 12 sex x age x education cells (500 each, averaged with weights
 by share); differences in means, quantiles, correlation and the share working 35 hours or more.
 
-    OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --task-id 0 --out results/acs_cic     # one run of 220
+    OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part base --task-id 0 --out results/acs_cic  # 1 of 220
+    OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part flow --task-id 0 --out results/acs_cic
+    OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part entropic --task-id 0 --out results/acs_cic
     uv run python scripts/acs_cic.py --aggregate --out results/acs_cic
 """
 import argparse
@@ -63,6 +70,9 @@ N_DRAW, MIN_CELL, EPS = 3000, 20, 0.01
 FLOW = dict(steps=4000, groups=32, batch=128, width=128, depth=3)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # the flow and Sinkhorn; exact OT runs on the CPU
 N_COARSE, N_CELLS = 12, 48
+METHODS = ["DiD given x", "OT map, no x (Torous et al.)", "OT map within cells", "entropic map within cells",
+           "flow given x and group"]
+PARTS = {"base": METHODS[:3], "flow": ["flow given x and group"], "entropic": ["entropic map within cells"]}
 # cell = 4 * (6 female + 2 age band + diploma or GED) + race and ethnicity (0 white, 1 Hispanic, 2 Black, 3 other)
 FEATURES = np.array([[c // 6, (c % 6) // 2 / 2, c % 2, r == 1, r == 2, r == 3] for c in range(N_COARSE)
                      for r in range(4)], float)
@@ -112,25 +122,19 @@ def per_cell(src, q, cell, coarse, fit):
     return out
 
 
-def methods(Y, w, cell, coarse, src, q, flow, g_src, rng):
-    """Counterfactual second-year outcomes for the target rows q, from each method, in the units of Y."""
+def predict(method, Y, w, cell, coarse, src, q, flow, g_src, rng):
+    """Counterfactual second-year outcomes for the target rows q from one method, in the units of Y."""
     mean = lambda s: np.average(Y[s], axis=0, weights=w[s])  # noqa: E731
-    out, sec = {}, {}
-
-    def timed(name, f):
-        t = time.time()
-        out[name], sec[name] = f(), time.time() - t
-
-    timed("DiD given x", lambda: per_cell(src, q, cell, coarse, lambda s0, s1, i: Y[i] + mean(s1) - mean(s0)))
-    timed("OT map, no x (Torous et al.)", lambda: by_draws(*src, q, Y, w, rng, exact))
-    timed("OT map within cells", lambda: per_cell(src, q, cell, coarse,
-                                                  lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, exact)))
-    timed("entropic map within cells", lambda: per_cell(src, q, cell, coarse,
-                                                        lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, entropic)))
+    if method == "DiD given x":
+        return per_cell(src, q, cell, coarse, lambda s0, s1, i: Y[i] + mean(s1) - mean(s0))
+    if method == "OT map, no x (Torous et al.)":
+        return by_draws(*src, q, Y, w, rng, exact)
+    if method == "OT map within cells":
+        return per_cell(src, q, cell, coarse, lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, exact))
+    if method == "entropic map within cells":
+        return per_cell(src, q, cell, coarse, lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, entropic))
     feats = np.column_stack([FEATURES[cell[q]], np.full(len(q), g_src)])
-    timed("flow given x and group", lambda: np.vstack([transport_rows(flow, Y[i], feats[i])
-                                                       for i in np.array_split(np.arange(len(q)), 10)]))
-    return out, sec
+    return np.vstack([transport_rows(flow, Y[q[i]], feats[i]) for i in np.array_split(np.arange(len(q)), 10)])
 
 
 def scores(cf, rw, q, obs, Y, w, coarse, rng):
@@ -147,7 +151,7 @@ def scores(cf, rw, q, obs, Y, w, coarse, rng):
     return dict(w2_ratio=ratio, w2_cells=float(np.average(by_cell, weights=share)))
 
 
-def run_task(task_id):
+def run_task(task_id, part):
     design, kind, rep = RUNS[task_id]
     s = DESIGNS[design]
     seed = s["seed"] + rep + (kind != "point") * s["point"] + (kind == "placebo") * s["boot"]
@@ -160,34 +164,59 @@ def run_task(task_id):
     sd = Y[ix[0]].std(0)
     Ys = Y / sd
     t = time.time()
-    ctx = np.column_stack([np.vstack([FEATURES, FEATURES]), np.repeat([0, 1], N_CELLS)])
-    flow, diag = fit_flow(Ys[np.r_[ix[0], ix[2]]], np.r_[cell[ix[0]], cell[ix[2]] + N_CELLS],
-                          Ys[np.r_[ix[1], ix[3]]], np.r_[cell[ix[1]], cell[ix[3]] + N_CELLS], ctx,
-                          w0=w[np.r_[ix[0], ix[2]]], w1=w[np.r_[ix[1], ix[3]]], seed=seed, device=DEVICE, **FLOW)
-    flow_sec = time.time() - t
+    flow, diag, flow_sec = None, {}, np.nan
+    if "flow given x and group" in PARTS[part]:
+        ctx = np.column_stack([np.vstack([FEATURES, FEATURES]), np.repeat([0, 1], N_CELLS)])
+        flow, diag = fit_flow(Ys[np.r_[ix[0], ix[2]]], np.r_[cell[ix[0]], cell[ix[2]] + N_CELLS],
+                              Ys[np.r_[ix[1], ix[3]]], np.r_[cell[ix[1]], cell[ix[3]] + N_CELLS], ctx,
+                              w0=w[np.r_[ix[0], ix[2]]], w1=w[np.r_[ix[1], ix[3]]], seed=seed, device=DEVICE, **FLOW)
+        flow_sec = time.time() - t
     rows = []
-    for direction, src, tgt0, tgt1, g_src in (("att", ix[:2], ix[2], ix[3], 0), ("atc", ix[2:], ix[0], ix[1], 1)):
+    for di, (direction, src, tgt0, tgt1, g_src) in enumerate((("att", ix[:2], ix[2], ix[3], 0),
+                                                             ("atc", ix[2:], ix[0], ix[1], 1))):
         share = [np.bincount(cell[i], weights=w[i], minlength=N_CELLS) for i in (tgt0, tgt1)]
         rw = w[tgt0] * (share[1] / share[1].sum() / np.maximum(share[0] / share[0].sum(), 1e-12))[cell[tgt0]]
         obs = summaries(Y[tgt1], w[tgt1], YCOLS)
-        preds, sec = methods(Ys, w, cell, coarse, src, tgt0, flow, g_src, rng)
         sign = 1 if direction == "att" else -1
-        for method, cf in preds.items():
-            row = dict(design=design, direction=direction, kind=kind, rep=rep, method=method, sec=sec[method],
-                       **scores(cf, rw, tgt0, tgt1, Ys, w, coarse, rng))
+        for method in PARTS[part]:
+            mrng = np.random.default_rng([seed, di, METHODS.index(method)])
+            t1 = time.time()
+            cf = predict(method, Ys, w, cell, coarse, src, tgt0, flow, g_src, mrng)
+            row = dict(design=design, direction=direction, kind=kind, rep=rep, method=method, sec=time.time() - t1,
+                       **scores(cf, rw, tgt0, tgt1, Ys, w, coarse, mrng))
             row.update({f"effect_{k}": sign * (obs[k] - v) for k, v in summaries(cf * sd, rw, YCOLS).items()})
             row.update({f"observed_{k}": v for k, v in obs.items()})
             if method.startswith("flow"):
                 row.update(flow_sec=flow_sec, flow_best_step=diag["best_step"])
             rows.append(row)
-    print(f"{design} {kind} {rep}: {time.time() - t:.0f}s (flow fit {flow_sec:.0f}s, best step {diag['best_step']}); "
-          + ", ".join(f"{m} {v:.0f}s" for m, v in sec.items()), flush=True)
-    return pd.DataFrame(rows)
+    rows = pd.DataFrame(rows)
+    print(f"{design} {kind} {rep} {part}: {time.time() - t:.0f}s (flow fit {flow_sec:.0f}s); "
+          + ", ".join(f"{m} {v:.0f}s" for m, v in rows.groupby("method", sort=False).sec.sum().items()), flush=True)
+    return rows
+
+
+def with_previous(out, r, metas):
+    """The new rows r plus the rows of out/runs.csv.gz for methods that r does not include, the git commits behind
+    each method, and the devices of each part."""
+    new = {m: sorted({x["git_commit"] for x in metas}) for m in r.method.unique()}
+    devices = {x["part"]: x["device"] for x in metas}
+    if not (out / "runs.csv.gz").exists():
+        return r, new, devices
+    prev = pd.read_csv(out / "runs.csv.gz")
+    old = json.loads((out / "run_metadata.json").read_text())
+    commits = old.get("method_commits") or {m: old["git_commits"] for m in prev.method.unique()}
+    keep = prev[~prev.method.isin(new)]
+    return (pd.concat([keep, r], ignore_index=True), {**{m: commits[m] for m in keep.method.unique()}, **new},
+            {**old.get("devices", {}), **devices})
 
 
 def aggregate(out):
+    metas = [json.loads(p.read_text()) for p in out.glob("run_metadata_*.json")]
     r = pd.concat([pd.read_csv(p) for p in sorted(out.glob("rows_*.csv"))], ignore_index=True)
-    commits = sorted({json.loads(p.read_text())["git_commit"] for p in out.glob("run_metadata_*.json")})
+    r, method_commits, devices = with_previous(out, r, metas)
+    done = r.groupby(["design", "kind", "rep"]).method.nunique()
+    if len(done) != len(RUNS) or (done != len(METHODS)).any():
+        raise SystemExit(f"incomplete: {len(done)} of {len(RUNS)} runs, {int((done != len(METHODS)).sum())} partial")
     keys = ["design", "direction", "method"]
     stats = [c for c in r if c.startswith("effect_")] + ["w2_ratio", "w2_cells"]
     long = r.melt(id_vars=keys + ["kind", "rep"], value_vars=stats, var_name="stat").dropna(subset=["value"])
@@ -200,9 +229,12 @@ def aggregate(out):
                          pl.median().rename("placebo_median")], axis=1).reset_index()
     r.to_csv(out / "runs.csv.gz", index=False)
     summary.round(5).to_csv(out / "summary.csv", index=False)
-    meta = json.loads(next(out.glob("run_metadata_*.json")).read_text())
-    meta.update(git_commits=commits, n_runs=len(r.groupby(["design", "kind", "rep"])), n_tasks=len(RUNS))
-    meta.pop("git_commit"), meta.pop("run")
+    meta = dict(metas[0])
+    commits = sorted({c for v in method_commits.values() for c in v})
+    meta.update(git_commits=commits, method_commits=method_commits, devices=devices,
+                n_runs=len(done), n_tasks=len(RUNS))
+    for k in ("git_commit", "run", "part", "device"):
+        meta.pop(k)
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=1))
     for p in list(out.glob("rows_*.csv")) + list(out.glob("run_metadata_*.json")):
         p.unlink()
@@ -216,15 +248,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("results/acs_cic"))
     ap.add_argument("--task-id", type=int)
+    ap.add_argument("--part", choices=PARTS)
     ap.add_argument("--aggregate", action="store_true")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.aggregate:
         return aggregate(args.out)
-    run_task(args.task_id).to_csv(args.out / f"rows_{args.task_id:03d}.csv", index=False)
-    (args.out / f"run_metadata_{args.task_id:03d}.json").write_text(json.dumps(dict(
-        git_commit=git_commit(), run=RUNS[args.task_id], device=DEVICE, designs=DESIGNS, n_draw=N_DRAW,
-        min_cell=MIN_CELL, eps=EPS, flow=FLOW), indent=1))
+    if args.part is None or args.task_id is None:
+        ap.error("--part and --task-id are required unless --aggregate")
+    tag = f"{args.part}_{args.task_id:03d}"
+    run_task(args.task_id, args.part).to_csv(args.out / f"rows_{tag}.csv", index=False)
+    (args.out / f"run_metadata_{tag}.json").write_text(json.dumps(dict(
+        git_commit=git_commit(), run=RUNS[args.task_id], part=args.part, device=DEVICE, designs=DESIGNS,
+        n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS, flow=FLOW), indent=1))
 
 
 if __name__ == "__main__":

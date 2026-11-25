@@ -80,58 +80,107 @@ The design reproduces a coverage gain with no detectable change in employment, w
 transport estimators to workers (positive hours and wage income, about 130,000 to 150,000 per group and year).
 Among workers, 52% report a usual week of exactly 40 hours, so the transport estimators need a rule for that atom.
 
-## ACS: changes-in-changes on worker outcomes
+## ACS: conditional changes-in-changes on worker outcomes
 
-`results/acs_transport` (commit 8bb41c4; `summary.csv` has every statistic, `runs.csv.gz` every run). Each method
-learns a map from control 2013 to control 2015 among workers and applies it to treated 2013; the effect is treated
-2015 minus the counterfactual. Person weights enter through weighted draws: the OT and entropic maps are fit on 3,000
-draws per control cell, DiD and CiC on 50,000, and the counterfactual is computed for 20,000 draws from treated
-2013. Hours get uniform noise on (-0.5, 0.5) to break the atom at 40. Intervals are 95% percentiles over 200
-resamples of states within each group; each resample also redraws the subsamples, so the intervals are wider than
-the sampling error of the point estimate (a mean over 10 draws). The placebo splits the 20 control states at random
-into 10 pseudo-treated and 10 pseudo-control states, 50 times; its true effect is zero.
+`results/acs_cic` (commit d1f502c; the flow rows from 0e23868, which fixed a bug that pushed the wrong rows through
+the flow; `summary.csv` has every statistic, `runs.csv.gz` every run). Outcomes: workers' usual weekly hours, with
+uniform noise on (-0.5, 0.5) to break ties at whole hours, and log wage income, both in units of the control group's
+first-year sd. Covariates: 48 cells of sex, age band, education, and race and ethnicity, all fixed before 2014. ATT
+learns the 2013 to 2015 map on the control group and applies it to treated 2013; ATC learns it on the treated group
+and applies it to control 2013. Every method uses every row, with person weights, and the target's first-year rows
+are reweighted to its second-year cell shares. Estimates are means over 10 full-sample runs; intervals are 95%
+percentiles over 100 resamples of states within each group. The placebo splits the 20 control states into halves of
+10, 50 times; its true effect is zero. Placebo W2 is the W2 from the counterfactual to the observed second year over
+the W2 between two draws of the observed sample (1 is sampling noise), within the 12 sex x age x education cells.
 
-Specifications cross the outcome pair ((hours, log wage) or (log wage, log personal income)), the scale (outcomes in
-their units, "raw", or divided by the source sd, "std") and covariates (none, or a linear location model in age,
-sex, race and ethnicity, marital status and education). The table below is (hours, log wage), std, no covariates.
+2013 to 2015:
 
-| Method | Hours | Log wage | Share at 35+ hours (points) | Placebo W2 / floor |
+| Direction | Method | Hours | Log wage | 35+ hours (points) | Placebo mean (sd): hours | Placebo mean: 35+ hours | Placebo W2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ATT | DiD given x | +0.06 (-0.13, 0.22) | +0.011 (-0.002, 0.029) | +1.0 (0.8, 1.5) | +0.01 (0.12) | +0.8 | 1.07 |
+| ATT | OT map, no x | +0.03 (-0.14, 0.19) | +0.010 (-0.004, 0.024) | +0.2 (-0.4, 0.8) | +0.01 (0.14) | 0.0 | 1.08 |
+| ATT | OT map within cells | +0.05 (-0.18, 0.21) | +0.013 (-0.002, 0.031) | +0.2 (-0.3, 1.0) | +0.02 (0.13) | +0.1 | 1.14 |
+| ATT | entropic map within cells | +0.01 (-0.20, 0.17) | +0.016 (-0.002, 0.032) | +0.9 (0.5, 1.7) | +0.01 (0.13) | +0.8 | 1.15 |
+| ATT | flow given x and group | +0.09 (-0.35, 0.47) | +0.006 (-0.017, 0.053) | +1.3 (0.6, 2.1) | +0.04 (0.33) | +0.9 | 1.09 |
+| ATC | DiD given x | +0.09 (-0.08, 0.22) | +0.014 (-0.001, 0.030) | -0.7 (-1.2, -0.3) | 0.00 (0.13) | -0.9 | 1.08 |
+| ATC | OT map, no x | +0.03 (-0.19, 0.16) | +0.010 (-0.005, 0.028) | +0.3 (-0.2, 0.9) | +0.02 (0.15) | 0.0 | 1.07 |
+| ATC | OT map within cells | +0.03 (-0.10, 0.22) | +0.011 (-0.004, 0.030) | +0.2 (-0.2, 0.8) | -0.01 (0.16) | -0.2 | 1.14 |
+| ATC | entropic map within cells | +0.06 (-0.07, 0.24) | +0.015 (0.001, 0.029) | -0.5 (-1.0, 0.0) | +0.03 (0.14) | -0.8 | 1.16 |
+| ATC | flow given x and group | -0.07 (-0.45, 0.47) | +0.013 (-0.037, 0.044) | -0.9 (-1.5, -0.2) | -0.07 (0.40) | -1.0 | 1.10 |
+
+2011 to 2013, before the expansion (ATT; ATC is similar):
+
+| Method | Hours | Log wage | 35+ hours (points) | W2 within cells |
 | --- | --- | --- | --- | --- |
-| DiD | +0.08 (-0.20, 0.33) | +0.013 (-0.014, 0.032) | +0.8 (0.2, 1.5) | 1.10 |
-| CiC per coordinate | +0.07 (-0.21, 0.32) | -0.009 (-0.035, 0.010) | +0.2 (-0.6, 1.1) | 1.11 |
-| OT map (Torous et al.) | -0.02 (-0.57, 0.62) | +0.013 (-0.039, 0.057) | +0.6 (-1.6, 2.2) | 1.32 |
-| entropic map, eps 0.01 | -0.06 (-0.63, 0.61) | +0.017 (-0.035, 0.060) | +0.9 (-0.4, 3.1) | 1.36 |
-| entropic plan draws, eps 0.01 | -0.06 (-0.62, 0.62) | +0.017 (-0.035, 0.060) | +0.5 (-1.6, 2.1) | 1.35 |
-| entropic map, eps 0.1 | -0.24 (-0.74, 0.39) | +0.040 (-0.008, 0.083) | -0.9 (-2.9, 0.2) | 1.61 |
-| entropic plan draws, eps 0.1 | -0.25 (-0.75, 0.39) | +0.040 (-0.009, 0.081) | 0.0 (-2.2, 1.3) | 1.35 |
+| DiD given x | -0.09 (-0.25, 0.08) | -0.019 (-0.037, 0.003) | +0.1 (-0.2, 0.7) | 1.01 |
+| OT map, no x | -0.11 (-0.34, 0.08) | -0.016 (-0.038, 0.003) | -0.3 (-1.0, 0.1) | 1.03 |
+| OT map within cells | -0.12 (-0.29, 0.10) | -0.019 (-0.035, 0.005) | -0.3 (-0.9, 0.3) | 1.08 |
+| entropic map within cells | -0.10 (-0.33, 0.08) | -0.014 (-0.030, 0.007) | +0.5 (-0.1, 1.0) | 1.11 |
+| flow given x and group | +0.02 (-0.57, 0.38) | -0.033 (-0.078, 0.037) | +0.5 (-0.6, 1.7) | 1.01 |
 
 Findings:
 
-- In the standardized specifications, no method detects an effect of the expansion on workers' mean hours or mean
-  log wage, and the OT map, CiC and plan draws detect none on the correlation or on the 10th, 50th and 90th
-  percentiles of log wage. The OT-based intervals are about twice as wide as those of DiD, partly because their
-  maps are fit on 3,000 draws per cell. Where an interval excludes zero (DiD for the 10th percentile of log wage,
-  the eps 0.1 entropic map for the correlation and the 90th percentile), the placebo shows a bias of similar size.
-- The DiD estimate for the share working 35 hours or more (+0.8 points) is likely an artifact: the placebo gives
-  +0.5 points (sd 0.4) for the same statistic, since adding a mean shift to a heaped distribution moves mass across
-  the threshold. CiC per coordinate and the OT methods give placebo means near zero for it without covariates.
-- In raw units hours dominate the cost (variance about 100 against about 0.8 for log wage), and the entropic map
-  stops using log wage. It then maps treated workers onto the control log-wage distribution and loses the level
-  difference between the groups: the log-wage effect is +0.09 to +0.13 with intervals that exclude zero, while the
-  placebo, where the two groups have similar levels, shows no bias. The same specification shrinks the correlation
-  by 0.16 to 0.36 and inflates the 90th percentile of log wage by 0.4 to 0.6, in the placebo as well. Standardizing
-  the outcomes removes most of these distortions; the outcome scale is part of the identifying assumption, not a
-  numerical detail.
-- The barycentric entropic map shrinks the spread of the counterfactual (placebo W2 ratio up to 4.2 in raw units,
-  1.61 at eps 0.1 in std units). Plan draws from the same entropic plan keep the spread (1.22 to 1.46 in every
-  specification) and give the same mean effects.
-- A linear location model in covariates interacts with the 40-hour atom: with covariates, CiC, OT and plan draws at
-  eps 0.1 show placebo biases of 0.7 to 4.3 points in the share at 35+ hours.
-- On the placebo, DiD and CiC reproduce the pseudo-treated 2015 joint distribution best (W2 ratio 1.00 to 1.15),
-  the OT map and plan draws next (1.15 to 1.46). Between control states the 2013 to 2015 change looks close to a
-  common shift, and the transport maps carry more estimation noise at 3,000 draws per cell.
-- (log wage, log income) has no atom and gives the same picture: mean effects near zero with intervals of about
-  plus or minus 0.05, and no raw-unit bias, since both coordinates have similar scales.
+- No method finds a clear effect of the expansion on workers' mean hours (-0.07 to +0.09 hours; intervals about 0.2
+  hours either side of zero for DiD and the OT maps, about 0.4 for the flow) or mean log wage (+0.006 to +0.016;
+  only the entropic map's ATC interval excludes zero). Before the expansion, 2011 to 2013 gives estimates of similar
+  size and opposite sign (about -0.1 hours for DiD and the OT maps, -0.014 to -0.033 in log wage), so a log-wage change of about +0.01 is
+  within the drift between years seen without the expansion.
+- For the share working 35 hours or more, DiD, the entropic map and the flow give intervals that exclude zero (ATT
+  +0.9 to +1.3 points, ATC -0.5 to -0.9), but their placebo means are of the same size and sign (+0.8 or +0.9 and
+  -0.8 to -1.0). These estimates are likely artifacts of the 40-hour atom, which holds about half the rows: a mean
+  shift, a map that averages over targets, or a flow that regresses on pairs moves part of the atom across the
+  35-hour threshold. Both exact OT maps send each row to an observed outcome and give +0.2 to +0.3 points with
+  placebo means near zero.
+- The covariate cells change little at this sample size: the OT map within cells and the OT map without x give
+  close estimates. On the placebo every method reaches a within-cell W2 ratio of 1.07 to 1.16, the flow among the
+  lowest (1.09 and 1.10). DiD is as close as the maps, which suggests that the 2013 to 2015 change is close to a
+  common shift.
+- The flow's placebo bias in mean hours is small (+0.04 and -0.07), but its placebo sd is 0.33 to 0.40 hours,
+  between two and three times that of the other methods (0.12 to 0.16), and its log-wage placebo sd is 0.025 to
+  0.035 against about 0.01. The extra spread likely comes from training noise in each refit of the flow, which widens
+  its intervals on the same data.
+
+The earlier run without covariates (`results/acs_transport`, with raw and standardized outcomes and a second outcome
+pair) is in git history.
+
+## ACS: held-out evaluation
+
+`results/acs_holdout` (commit 1309372; the flow rows from 0e23868). Each group's 2013 to 2015 map is learned on the
+rows that are not held out and predicts the held-out 2015 rows from the held-out 2013 rows of the same group, so the
+test needs no assumption about the effect. Held-out rows: 20% of rows at random; held-out states: 20% of each
+group's states, which the map never sees. Means over 10 splits of each kind (RMSE: root mean square over splits); W2
+as in the section above, within the 12 cells and pooled.
+
+| Held out | Group | Method | Error in mean hours (RMSE) | Error in mean log wage | W2 within cells | W2 pooled |
+| --- | --- | --- | --- | --- | --- | --- |
+| rows | control | DiD given x | -0.11 (0.18) | -0.003 | 1.13 | 1.12 |
+| rows | control | OT map, no x | -0.13 (0.19) | -0.003 | 1.11 | 1.06 |
+| rows | control | OT map within cells | -0.08 (0.19) | 0.000 | 1.15 | 1.11 |
+| rows | control | entropic map within cells | -0.14 (0.22) | -0.001 | 1.14 | 1.09 |
+| rows | control | flow given x and group | -0.15 (0.48) | -0.008 | 1.12 | 1.11 |
+| rows | treated | DiD given x | +0.03 (0.12) | +0.003 | 1.14 | 1.19 |
+| rows | treated | OT map, no x | +0.03 (0.11) | +0.002 | 1.12 | 1.13 |
+| rows | treated | OT map within cells | +0.05 (0.12) | +0.004 | 1.17 | 1.07 |
+| rows | treated | entropic map within cells | +0.04 (0.12) | +0.005 | 1.14 | 1.02 |
+| rows | treated | flow given x and group | +0.04 (0.40) | +0.005 | 1.09 | 1.12 |
+| states | control | DiD given x | -0.01 (0.09) | -0.002 | 1.14 | 1.05 |
+| states | control | OT map, no x | -0.01 (0.08) | -0.005 | 1.17 | 1.11 |
+| states | control | OT map within cells | +0.02 (0.11) | -0.001 | 1.21 | 1.12 |
+| states | control | entropic map within cells | -0.02 (0.11) | +0.001 | 1.19 | 1.18 |
+| states | control | flow given x and group | +0.09 (0.33) | +0.008 | 1.20 | 1.11 |
+| states | treated | DiD given x | +0.04 (0.15) | +0.003 | 1.15 | 1.16 |
+| states | treated | OT map, no x | +0.08 (0.17) | +0.009 | 1.11 | 1.14 |
+| states | treated | OT map within cells | +0.02 (0.13) | +0.004 | 1.18 | 1.05 |
+| states | treated | entropic map within cells | 0.00 (0.14) | +0.008 | 1.19 | 1.11 |
+| states | treated | flow given x and group | +0.21 (0.35) | +0.025 | 1.14 | 1.16 |
+
+Findings:
+
+- Every method predicts held-out rows and held-out states with W2 ratios of 1.02 to 1.21. Holding out states costs
+  little, which suggests that a group's 2013 to 2015 map is close to the same across its states.
+- DiD and the three OT maps miss the mean hours by at most 0.22 (RMSE) and the mean log wage by at most 0.01. The
+  flow matches them on W2 but misses the mean hours by 0.33 to 0.48 (RMSE) and the mean log wage by up to 0.03, the
+  same extra spread as in its placebo.
 
 ## Conditional changes-in-changes: simulations
 
