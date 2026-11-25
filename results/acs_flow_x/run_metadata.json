@@ -1,0 +1,16 @@
+{
+ "device": "cuda",
+ "lam": 1.0,
+ "flow": {
+  "steps": 4000,
+  "groups": 8,
+  "batch": 256,
+  "width": 128,
+  "depth": 3
+ },
+ "git_commits": [
+  "d879e067f044288e421fd6abe5f1de6a5fb9fa45"
+ ],
+ "n_tasks": 240,
+ "summary_commit": "78dab31c8501087bf39a5f566b1e403519b5698c"
+}
