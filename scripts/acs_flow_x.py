@@ -9,7 +9,8 @@ so a pair can cross the finer cells. One fit per task gives both directions (acs
 (acs_holdout tasks).
 
 Tasks 0 to 219 repeat acs_cic.py's runs (same samples, same scores, effect_* columns); tasks 220 to 239 repeat
-acs_holdout.py's splits (error_* columns). Compare with results/acs_cic and results/acs_holdout.
+acs_holdout.py's splits (error_* columns). --aggregate writes runs and summaries in the formats of those scripts
+(rerun on an aggregated folder, it rebuilds the summaries). Compare with results/acs_cic and results/acs_holdout.
 
     OT_DATA_DIR=<data> uv run python scripts/acs_flow_x.py --task-id 0 --out results/acs_flow_x
     uv run python scripts/acs_flow_x.py --aggregate --out results/acs_flow_x
@@ -125,8 +126,33 @@ def run_holdout(task_id):
     return pd.DataFrame(rows)
 
 
+def summarize(out):
+    """summary_cic.csv and summary_holdout.csv, in the formats of acs_cic.py and acs_holdout.py."""
+    r = pd.read_csv(out / "runs_cic.csv.gz")
+    keys = ["design", "direction", "method"]
+    stats = [c for c in r if c.startswith("effect_")] + ["w2_ratio", "w2_cells"]
+    long = r.melt(id_vars=keys + ["kind", "rep"], value_vars=stats, var_name="stat").dropna(subset=["value"])
+    g = {k: long[long.kind == k].groupby(keys + ["stat"]).value for k in ("point", "boot", "placebo")}
+    pd.concat([g["point"].mean().rename("estimate"), g["boot"].quantile(0.025).rename("lo"),
+               g["boot"].quantile(0.975).rename("hi"), g["placebo"].mean().rename("placebo_mean"),
+               g["placebo"].std().rename("placebo_sd"),
+               g["placebo"].apply(lambda v: np.sqrt(np.mean(v ** 2))).rename("placebo_rmse"),
+               g["placebo"].median().rename("placebo_median")], axis=1).reset_index().round(5).to_csv(
+        out / "summary_cic.csv", index=False)
+    r = pd.read_csv(out / "runs_holdout.csv.gz")
+    keys = ["kind", "group", "method"]
+    stats = [c for c in r if c.startswith("error_")] + ["w2_ratio", "w2_cells"]
+    v = r.melt(id_vars=keys + ["rep"], value_vars=stats, var_name="stat").groupby(keys + ["stat"]).value
+    pd.concat([v.mean().rename("mean"), v.std().rename("sd"), v.apply(lambda x: np.sqrt(np.mean(x ** 2))).rename(
+        "rmse")], axis=1).reset_index().round(5).to_csv(out / "summary_holdout.csv", index=False)
+    meta = json.loads((out / "run_metadata.json").read_text())
+    (out / "run_metadata.json").write_text(json.dumps(dict(meta, summary_commit=git_commit()), indent=1))
+
+
 def aggregate(out):
     files = sorted(out.glob("rows_*.csv"))
+    if not files and (out / "runs_cic.csv.gz").exists():
+        return summarize(out)
     if len(files) != len(TASKS):
         raise SystemExit(f"incomplete: {len(files)} of {len(TASKS)} tasks")
     metas = [json.loads(p.read_text()) for p in sorted(out.glob("run_metadata_*.json"))]
@@ -139,6 +165,7 @@ def aggregate(out):
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=1))
     for p in files + list(out.glob("run_metadata_*.json")):
         p.unlink()
+    summarize(out)
 
 
 def main():
