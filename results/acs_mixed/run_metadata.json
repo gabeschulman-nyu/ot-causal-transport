@@ -1,0 +1,59 @@
+{
+ "designs": {
+  "rows": [
+   2013,
+   2015
+  ],
+  "states": [
+   2013,
+   2015
+  ],
+  "cells": [
+   2013,
+   2015
+  ],
+  "placebo": [
+   2013,
+   2015
+  ],
+  "pre": [
+   2011,
+   2013
+  ],
+  "effect": [
+   2013,
+   2015
+  ]
+ },
+ "reps": {
+  "rows": 10,
+  "states": 10,
+  "cells": 10,
+  "placebo": 10,
+  "pre": 10,
+  "effect": 20
+ },
+ "hold": 0.2,
+ "hold_cells": 3,
+ "lam": 1.0,
+ "n_draw": 3000,
+ "min_cell": 20,
+ "flow": {
+  "steps": 4000,
+  "groups": 8,
+  "batch": 256,
+  "width": 128,
+  "depth": 3
+ },
+ "decoder": {
+  "steps": 3000,
+  "batch": 4096
+ },
+ "git_commits": [
+  "8c0f514c9a16dded688e77fb11f4d88c4e0917fb"
+ ],
+ "devices": [
+  "cuda"
+ ],
+ "n_tasks": 70
+}

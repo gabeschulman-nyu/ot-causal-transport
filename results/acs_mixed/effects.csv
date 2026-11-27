@@ -1,0 +1,49 @@
+method,evaluation,stat,estimate,boot_sd
+difference in differences,att,share_medicaid,0.07097,0.01103
+difference in differences,atc,share_medicaid,0.07097,0.01103
+OT map given covariates,atc,share_medicaid,0.09527,0.00686
+OT map given covariates,att,share_medicaid,0.11538,0.01225
+OT map within cells,atc,share_medicaid,0.09195,0.00707
+OT map within cells,att,share_medicaid,0.09787,0.00851
+flow,atc,share_medicaid,0.09509,0.00727
+flow,att,share_medicaid,0.09069,0.00929
+difference in differences,att,share_uninsured,-0.04015,0.01376
+difference in differences,atc,share_uninsured,-0.04015,0.01376
+OT map given covariates,atc,share_uninsured,-0.07945,0.00703
+OT map given covariates,att,share_uninsured,-0.0704,0.00818
+OT map within cells,atc,share_uninsured,-0.07681,0.00812
+OT map within cells,att,share_uninsured,-0.06767,0.00854
+flow,atc,share_uninsured,-0.07535,0.00791
+flow,att,share_uninsured,-0.0619,0.00887
+difference in differences,att,share_working,-0.00043,0.00239
+difference in differences,atc,share_working,-0.00043,0.00239
+OT map given covariates,atc,share_working,0.01766,0.00633
+OT map given covariates,att,share_working,-0.02608,0.00744
+OT map within cells,atc,share_working,0.01154,0.00498
+OT map within cells,att,share_working,-0.0094,0.0038
+flow,atc,share_working,-0.00376,0.00406
+flow,att,share_working,-0.00233,0.00288
+difference in differences,att,mean_hours,0.01606,0.11507
+difference in differences,atc,mean_hours,0.01606,0.11507
+OT map given covariates,atc,mean_hours,-0.16938,0.30754
+OT map given covariates,att,mean_hours,-1.13266,0.35931
+OT map within cells,atc,mean_hours,-0.1728,0.2343
+OT map within cells,att,mean_hours,-0.37983,0.1635
+flow,atc,mean_hours,-0.01909,0.26456
+flow,att,mean_hours,-0.34628,0.17188
+difference in differences,att,mean_earnings,0.30706,0.24234
+difference in differences,atc,mean_earnings,0.30706,0.24234
+OT map given covariates,atc,mean_earnings,0.40611,0.31572
+OT map given covariates,att,mean_earnings,1.28852,0.23749
+OT map within cells,atc,mean_earnings,0.26635,0.31669
+OT map within cells,att,mean_earnings,1.42744,0.2702
+flow,atc,mean_earnings,0.32371,0.40399
+flow,att,mean_earnings,-0.35461,0.32936
+difference in differences,att,share_40_hours,0.00045,0.00418
+difference in differences,atc,share_40_hours,0.00045,0.00418
+OT map given covariates,atc,share_40_hours,0.01042,0.00353
+OT map given covariates,att,share_40_hours,-0.02074,0.0062
+OT map within cells,atc,share_40_hours,0.00335,0.00333
+OT map within cells,att,share_40_hours,-0.01262,0.00608
+flow,atc,share_40_hours,0.00128,0.00419
+flow,att,share_40_hours,-0.01227,0.00411

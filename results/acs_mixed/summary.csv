@@ -1,0 +1,289 @@
+design,method,stat,mean,sd,rmse
+cells,OT map given covariates,error_mean_earnings,1.04452,1.23006,1.5901
+cells,OT map given covariates,error_mean_hours,-0.66689,0.89544,1.09839
+cells,OT map given covariates,error_median_earnings_workers,1.93244,1.78761,2.60194
+cells,OT map given covariates,error_share_40_hours,-0.02549,0.01589,0.02983
+cells,OT map given covariates,error_share_50_weeks,-0.01661,0.01583,0.02267
+cells,OT map given covariates,error_share_medicaid,0.00304,0.00999,0.0102
+cells,OT map given covariates,error_share_uninsured,0.00209,0.02082,0.0204
+cells,OT map given covariates,error_share_working,-0.03369,0.01874,0.03832
+cells,OT map given covariates,floor_tv_cells,0.02281,0.00355,0.02307
+cells,OT map given covariates,floor_tv_joint,0.014,0.00215,0.01415
+cells,OT map given covariates,tv_cells,0.10719,0.01575,0.10828
+cells,OT map given covariates,tv_joint,0.08225,0.01357,0.08331
+cells,OT map within cells,error_mean_earnings,1.15087,0.67232,1.32435
+cells,OT map within cells,error_mean_hours,-0.18765,0.65352,0.66403
+cells,OT map within cells,error_median_earnings_workers,1.63707,1.17275,1.99664
+cells,OT map within cells,error_share_40_hours,-0.01117,0.01347,0.01724
+cells,OT map within cells,error_share_50_weeks,-0.0056,0.01222,0.01316
+cells,OT map within cells,error_share_medicaid,-0.00234,0.01221,0.01212
+cells,OT map within cells,error_share_uninsured,-0.00177,0.01676,0.01643
+cells,OT map within cells,error_share_working,-0.01728,0.014,0.02201
+cells,OT map within cells,floor_tv_cells,0.02281,0.00355,0.02307
+cells,OT map within cells,floor_tv_joint,0.014,0.00215,0.01415
+cells,OT map within cells,tv_cells,0.08552,0.01162,0.08627
+cells,OT map within cells,tv_joint,0.06235,0.01186,0.06341
+cells,flow,error_mean_earnings,0.14296,0.45603,0.46691
+cells,flow,error_mean_hours,-0.1547,0.30501,0.33513
+cells,flow,error_median_earnings_workers,0.53252,0.62944,0.81238
+cells,flow,error_share_40_hours,-0.00585,0.00505,0.00765
+cells,flow,error_share_50_weeks,-0.00087,0.00674,0.00663
+cells,flow,error_share_medicaid,0.00174,0.00741,0.00743
+cells,flow,error_share_uninsured,-0.00423,0.00415,0.00585
+cells,flow,error_share_working,-0.00162,0.00498,0.00511
+cells,flow,floor_tv_cells,0.02281,0.00355,0.02307
+cells,flow,floor_tv_joint,0.014,0.00215,0.01415
+cells,flow,tv_cells,0.05655,0.00979,0.05735
+cells,flow,tv_joint,0.04161,0.00842,0.04241
+cells,no change,error_mean_earnings,1.52565,0.36609,1.56682
+cells,no change,error_mean_hours,0.38015,0.1502,0.40736
+cells,no change,error_median_earnings_workers,1.49108,0.69193,1.63651
+cells,no change,error_share_40_hours,0.00157,0.00356,0.00381
+cells,no change,error_share_50_weeks,0.01333,0.00378,0.01383
+cells,no change,error_share_medicaid,0.04628,0.03504,0.05752
+cells,no change,error_share_uninsured,-0.07947,0.02458,0.083
+cells,no change,error_share_working,0.0037,0.00332,0.00492
+cells,no change,floor_tv_cells,0.02281,0.00355,0.02307
+cells,no change,floor_tv_joint,0.014,0.00215,0.01415
+cells,no change,tv_cells,0.10285,0.02512,0.10572
+cells,no change,tv_joint,0.09162,0.02602,0.09506
+effect,OT map given covariates,error_mean_earnings,0.55372,0.89451,1.04247
+effect,OT map given covariates,error_mean_hours,-0.37919,0.66608,0.75918
+effect,OT map given covariates,error_median_earnings_workers,0.45057,1.70404,1.74188
+effect,OT map given covariates,error_share_40_hours,-0.0147,0.00733,0.01638
+effect,OT map given covariates,error_share_50_weeks,-0.00379,0.01174,0.01219
+effect,OT map given covariates,error_share_medicaid,0.0078,0.10635,0.1053
+effect,OT map given covariates,error_share_uninsured,0.00486,0.07796,0.07714
+effect,OT map given covariates,error_share_working,-0.01985,0.00748,0.02118
+effect,OT map given covariates,floor_tv_cells,0.02282,0.00213,0.02291
+effect,OT map given covariates,floor_tv_joint,0.00761,0.00085,0.00766
+effect,OT map given covariates,tv_cells,0.16394,0.01076,0.16429
+effect,OT map given covariates,tv_joint,0.13541,0.01152,0.13588
+effect,OT map within cells,error_mean_earnings,0.53475,0.77424,0.93297
+effect,OT map within cells,error_mean_hours,-0.06622,0.3587,0.36032
+effect,OT map within cells,error_median_earnings_workers,0.14018,1.25628,1.24837
+effect,OT map within cells,error_share_40_hours,-0.00742,0.00733,0.01036
+effect,OT map within cells,error_share_50_weeks,0.00199,0.00746,0.00763
+effect,OT map within cells,error_share_medicaid,0.00027,0.09693,0.09571
+effect,OT map within cells,error_share_uninsured,0.00629,0.07281,0.07217
+effect,OT map within cells,error_share_working,-0.00946,0.0043,0.01037
+effect,OT map within cells,floor_tv_cells,0.02282,0.00213,0.02291
+effect,OT map within cells,floor_tv_joint,0.00761,0.00085,0.00766
+effect,OT map within cells,tv_cells,0.14906,0.0073,0.14923
+effect,OT map within cells,tv_joint,0.11893,0.00788,0.11918
+effect,flow,error_mean_earnings,0.00412,0.46966,0.46377
+effect,flow,error_mean_hours,-0.01103,0.24965,0.24676
+effect,flow,error_median_earnings_workers,-0.15774,0.49242,0.51117
+effect,flow,error_share_40_hours,-0.00601,0.00571,0.00824
+effect,flow,error_share_50_weeks,0.00144,0.00565,0.00577
+effect,flow,error_share_medicaid,-0.00081,0.09316,0.09199
+effect,flow,error_share_uninsured,0.00478,0.0699,0.06918
+effect,flow,error_share_working,0.00269,0.0036,0.00445
+effect,flow,floor_tv_cells,0.02282,0.00213,0.02291
+effect,flow,floor_tv_joint,0.00761,0.00085,0.00766
+effect,flow,tv_cells,0.12603,0.00588,0.12616
+effect,flow,tv_joint,0.10559,0.00641,0.10577
+effect,no change,error_mean_earnings,1.27687,0.23854,1.29841
+effect,no change,error_mean_hours,0.31195,0.09231,0.325
+effect,no change,error_median_earnings_workers,1.22646,0.60085,1.36242
+effect,no change,error_share_40_hours,0.00152,0.00286,0.00321
+effect,no change,error_share_50_weeks,0.0121,0.00299,0.01246
+effect,no change,error_share_medicaid,0.04889,0.0366,0.0608
+effect,no change,error_share_uninsured,-0.08451,0.02183,0.08722
+effect,no change,error_share_working,0.00348,0.00202,0.00401
+effect,no change,floor_tv_cells,0.02282,0.00213,0.02291
+effect,no change,floor_tv_joint,0.00761,0.00085,0.00766
+effect,no change,tv_cells,0.11477,0.02388,0.11716
+effect,no change,tv_joint,0.09158,0.02383,0.09455
+placebo,OT map given covariates,error_mean_earnings,0.63891,0.36936,0.73336
+placebo,OT map given covariates,error_mean_hours,-0.35793,0.32114,0.47549
+placebo,OT map given covariates,error_median_earnings_workers,1.00126,0.30474,1.04439
+placebo,OT map given covariates,error_share_40_hours,-0.01416,0.00511,0.01501
+placebo,OT map given covariates,error_share_50_weeks,-0.00185,0.0071,0.00716
+placebo,OT map given covariates,error_share_medicaid,0.00634,0.01148,0.01286
+placebo,OT map given covariates,error_share_uninsured,-0.00048,0.01094,0.01067
+placebo,OT map given covariates,error_share_working,-0.01976,0.008,0.02124
+placebo,OT map given covariates,floor_tv_cells,0.03298,0.00243,0.03307
+placebo,OT map given covariates,floor_tv_joint,0.01117,0.0012,0.01123
+placebo,OT map given covariates,tv_cells,0.11139,0.01003,0.11182
+placebo,OT map given covariates,tv_joint,0.05503,0.00659,0.05541
+placebo,OT map within cells,error_mean_earnings,0.56745,0.36752,0.67106
+placebo,OT map within cells,error_mean_hours,-0.0809,0.28065,0.28525
+placebo,OT map within cells,error_median_earnings_workers,0.74594,0.37811,0.83201
+placebo,OT map within cells,error_share_40_hours,-0.0071,0.00552,0.00891
+placebo,OT map within cells,error_share_50_weeks,0.00254,0.00599,0.00636
+placebo,OT map within cells,error_share_medicaid,0.00177,0.01098,0.01085
+placebo,OT map within cells,error_share_uninsured,-0.00037,0.01035,0.0101
+placebo,OT map within cells,error_share_working,-0.01133,0.00704,0.01324
+placebo,OT map within cells,floor_tv_cells,0.03298,0.00243,0.03307
+placebo,OT map within cells,floor_tv_joint,0.01117,0.0012,0.01123
+placebo,OT map within cells,tv_cells,0.10265,0.00875,0.103
+placebo,OT map within cells,tv_joint,0.04646,0.00623,0.04686
+placebo,flow,error_mean_earnings,-0.04826,0.43727,0.42892
+placebo,flow,error_mean_hours,-0.1002,0.2514,0.26473
+placebo,flow,error_median_earnings_workers,0.09108,0.46731,0.4645
+placebo,flow,error_share_40_hours,-0.00666,0.00628,0.00905
+placebo,flow,error_share_50_weeks,0.00058,0.00462,0.00454
+placebo,flow,error_share_medicaid,0.00094,0.01002,0.00982
+placebo,flow,error_share_uninsured,-0.00433,0.00747,0.00848
+placebo,flow,error_share_working,0.00241,0.00427,0.00481
+placebo,flow,floor_tv_cells,0.03298,0.00243,0.03307
+placebo,flow,floor_tv_joint,0.01117,0.0012,0.01123
+placebo,flow,tv_cells,0.07747,0.00532,0.07765
+placebo,flow,tv_joint,0.03799,0.00372,0.03817
+placebo,no change,error_mean_earnings,1.10177,0.18804,1.11691
+placebo,no change,error_mean_hours,0.29618,0.09708,0.31093
+placebo,no change,error_median_earnings_workers,1.41701,0.36066,1.45996
+placebo,no change,error_share_40_hours,0.00125,0.00292,0.00311
+placebo,no change,error_share_50_weeks,0.01101,0.00232,0.01124
+placebo,no change,error_share_medicaid,0.01355,0.00396,0.01409
+placebo,no change,error_share_uninsured,-0.06368,0.00515,0.06387
+placebo,no change,error_share_working,0.00371,0.00242,0.0044
+placebo,no change,floor_tv_cells,0.03298,0.00243,0.03307
+placebo,no change,floor_tv_joint,0.01117,0.0012,0.01123
+placebo,no change,tv_cells,0.09636,0.00421,0.09645
+placebo,no change,tv_joint,0.06865,0.00434,0.06878
+pre,OT map given covariates,error_mean_earnings,0.55524,0.68196,0.86608
+pre,OT map given covariates,error_mean_hours,-0.33763,0.60744,0.68157
+pre,OT map given covariates,error_median_earnings_workers,1.01762,1.69918,1.94381
+pre,OT map given covariates,error_share_40_hours,-0.01263,0.01015,0.01605
+pre,OT map given covariates,error_share_50_weeks,-0.00114,0.0126,0.01234
+pre,OT map given covariates,error_share_medicaid,0.00859,0.03161,0.03198
+pre,OT map given covariates,error_share_uninsured,-0.00113,0.02987,0.02914
+pre,OT map given covariates,error_share_working,-0.01841,0.00487,0.01901
+pre,OT map given covariates,floor_tv_cells,0.02332,0.00207,0.0234
+pre,OT map given covariates,floor_tv_joint,0.00786,0.00086,0.0079
+pre,OT map given covariates,tv_cells,0.1219,0.01269,0.12252
+pre,OT map given covariates,tv_joint,0.08009,0.01155,0.08087
+pre,OT map within cells,error_mean_earnings,0.49509,0.61271,0.77572
+pre,OT map within cells,error_mean_hours,-0.09614,0.28138,0.29062
+pre,OT map within cells,error_median_earnings_workers,0.6801,1.18264,1.33837
+pre,OT map within cells,error_share_40_hours,-0.00648,0.00871,0.01068
+pre,OT map within cells,error_share_50_weeks,0.00278,0.00863,0.00886
+pre,OT map within cells,error_share_medicaid,0.00223,0.0205,0.0201
+pre,OT map within cells,error_share_uninsured,0.00164,0.02107,0.0206
+pre,OT map within cells,error_share_working,-0.00982,0.0055,0.01119
+pre,OT map within cells,floor_tv_cells,0.02332,0.00207,0.0234
+pre,OT map within cells,floor_tv_joint,0.00786,0.00086,0.0079
+pre,OT map within cells,tv_cells,0.10801,0.0076,0.10827
+pre,OT map within cells,tv_joint,0.06332,0.00755,0.06375
+pre,flow,error_mean_earnings,0.10989,0.32248,0.33297
+pre,flow,error_mean_hours,0.0952,0.2288,0.24248
+pre,flow,error_median_earnings_workers,0.25582,0.49495,0.54605
+pre,flow,error_share_40_hours,-0.00424,0.00525,0.00665
+pre,flow,error_share_50_weeks,0.00158,0.00641,0.00644
+pre,flow,error_share_medicaid,0.00185,0.01465,0.01439
+pre,flow,error_share_uninsured,-0.00036,0.01512,0.01474
+pre,flow,error_share_working,0.00364,0.00402,0.00535
+pre,flow,floor_tv_cells,0.02332,0.00207,0.0234
+pre,flow,floor_tv_joint,0.00786,0.00086,0.0079
+pre,flow,tv_cells,0.07707,0.00598,0.07729
+pre,flow,tv_joint,0.04197,0.00565,0.04233
+pre,no change,error_mean_earnings,1.08831,0.16488,1.10011
+pre,no change,error_mean_hours,0.16697,0.10344,0.19505
+pre,no change,error_median_earnings_workers,0.59334,0.57526,0.81635
+pre,no change,error_share_40_hours,0.00036,0.00197,0.00195
+pre,no change,error_share_50_weeks,0.00905,0.00208,0.00927
+pre,no change,error_share_medicaid,0.01041,0.00233,0.01065
+pre,no change,error_share_uninsured,-0.00503,0.00166,0.00529
+pre,no change,error_share_working,0.00276,0.00324,0.0042
+pre,no change,floor_tv_cells,0.02332,0.00207,0.0234
+pre,no change,floor_tv_joint,0.00786,0.00086,0.0079
+pre,no change,tv_cells,0.07393,0.00691,0.07423
+pre,no change,tv_joint,0.03517,0.00264,0.03526
+rows,OT map given covariates,error_mean_earnings,0.63774,0.38341,0.73917
+rows,OT map given covariates,error_mean_hours,-0.26174,0.2112,0.33299
+rows,OT map given covariates,error_median_earnings_workers,0.46559,0.53702,0.70053
+rows,OT map given covariates,error_share_40_hours,-0.01549,0.00373,0.01591
+rows,OT map given covariates,error_share_50_weeks,-0.00243,0.00409,0.00467
+rows,OT map given covariates,error_share_medicaid,0.00444,0.00516,0.00671
+rows,OT map given covariates,error_share_uninsured,-0.00041,0.00306,0.00301
+rows,OT map given covariates,error_share_working,-0.01845,0.00461,0.01899
+rows,OT map given covariates,floor_tv_cells,0.04811,0.00165,0.04814
+rows,OT map given covariates,floor_tv_joint,0.01684,0.00095,0.01687
+rows,OT map given covariates,tv_cells,0.11184,0.00421,0.11192
+rows,OT map given covariates,tv_joint,0.05118,0.0042,0.05134
+rows,OT map within cells,error_mean_earnings,0.50657,0.32826,0.59915
+rows,OT map within cells,error_mean_hours,-0.0899,0.20236,0.21675
+rows,OT map within cells,error_median_earnings_workers,0.33042,0.54465,0.62529
+rows,OT map within cells,error_share_40_hours,-0.00871,0.00485,0.00991
+rows,OT map within cells,error_share_50_weeks,0.00272,0.0046,0.00525
+rows,OT map within cells,error_share_medicaid,0.00145,0.00486,0.00496
+rows,OT map within cells,error_share_uninsured,-0.00092,0.00338,0.00342
+rows,OT map within cells,error_share_working,-0.01031,0.00407,0.01105
+rows,OT map within cells,floor_tv_cells,0.04811,0.00165,0.04814
+rows,OT map within cells,floor_tv_joint,0.01684,0.00095,0.01687
+rows,OT map within cells,tv_cells,0.10656,0.00419,0.10663
+rows,OT map within cells,tv_joint,0.04363,0.00359,0.04377
+rows,flow,error_mean_earnings,-0.07543,0.44957,0.44463
+rows,flow,error_mean_hours,-0.0687,0.24245,0.24609
+rows,flow,error_median_earnings_workers,-0.03239,0.45984,0.44937
+rows,flow,error_share_40_hours,-0.00535,0.00399,0.00662
+rows,flow,error_share_50_weeks,0.0031,0.00428,0.0052
+rows,flow,error_share_medicaid,3e-05,0.00489,0.00477
+rows,flow,error_share_uninsured,-0.00268,0.00309,0.00403
+rows,flow,error_share_working,0.00147,0.00463,0.00474
+rows,flow,floor_tv_cells,0.04811,0.00165,0.04814
+rows,flow,floor_tv_joint,0.01684,0.00095,0.01687
+rows,flow,tv_cells,0.10017,0.00328,0.10022
+rows,flow,tv_joint,0.04104,0.00219,0.04109
+rows,no change,error_mean_earnings,1.21696,0.31125,1.2542
+rows,no change,error_mean_hours,0.32735,0.15086,0.35886
+rows,no change,error_median_earnings_workers,1.11558,0.53762,1.23252
+rows,no change,error_share_40_hours,0.00149,0.00361,0.00382
+rows,no change,error_share_50_weeks,0.01329,0.00389,0.01382
+rows,no change,error_share_medicaid,0.04757,0.03624,0.05925
+rows,no change,error_share_uninsured,-0.08414,0.0214,0.08669
+rows,no change,error_share_working,0.00363,0.00375,0.00515
+rows,no change,floor_tv_cells,0.04811,0.00165,0.04814
+rows,no change,floor_tv_joint,0.01684,0.00095,0.01687
+rows,no change,tv_cells,0.13703,0.01817,0.13817
+rows,no change,tv_joint,0.0952,0.02235,0.09766
+states,OT map given covariates,error_mean_earnings,0.74288,0.50799,0.89277
+states,OT map given covariates,error_mean_hours,-0.12845,0.44768,0.45486
+states,OT map given covariates,error_median_earnings_workers,0.83606,0.72732,1.09614
+states,OT map given covariates,error_share_40_hours,-0.01462,0.0067,0.01601
+states,OT map given covariates,error_share_50_weeks,-0.00101,0.0092,0.00902
+states,OT map given covariates,error_share_medicaid,-0.0007,0.01151,0.01124
+states,OT map given covariates,error_share_uninsured,0.00379,0.0094,0.00992
+states,OT map given covariates,error_share_working,-0.01437,0.01028,0.01752
+states,OT map given covariates,floor_tv_cells,0.05282,0.00912,0.05356
+states,OT map given covariates,floor_tv_joint,0.01838,0.00402,0.0188
+states,OT map given covariates,tv_cells,0.1272,0.01399,0.12793
+states,OT map given covariates,tv_joint,0.05879,0.00864,0.05939
+states,OT map within cells,error_mean_earnings,0.61964,0.42842,0.7472
+states,OT map within cells,error_mean_hours,-0.0448,0.3986,0.39108
+states,OT map within cells,error_median_earnings_workers,0.64582,0.56684,0.8499
+states,OT map within cells,error_share_40_hours,-0.00812,0.00489,0.00941
+states,OT map within cells,error_share_50_weeks,0.0027,0.00966,0.00979
+states,OT map within cells,error_share_medicaid,-0.00265,0.00881,0.00899
+states,OT map within cells,error_share_uninsured,0.00362,0.01059,0.01093
+states,OT map within cells,error_share_working,-0.00893,0.00855,0.01221
+states,OT map within cells,floor_tv_cells,0.05282,0.00912,0.05356
+states,OT map within cells,floor_tv_joint,0.01838,0.00402,0.0188
+states,OT map within cells,tv_cells,0.12185,0.01689,0.12295
+states,OT map within cells,tv_joint,0.05153,0.01024,0.05249
+states,flow,error_mean_earnings,0.16016,0.59066,0.59757
+states,flow,error_mean_hours,-0.02569,0.43341,0.42322
+states,flow,error_median_earnings_workers,0.21823,0.53408,0.56445
+states,flow,error_share_40_hours,-0.00658,0.00583,0.0087
+states,flow,error_share_50_weeks,0.00216,0.0089,0.00894
+states,flow,error_share_medicaid,-0.00364,0.00746,0.00813
+states,flow,error_share_uninsured,0.00113,0.01004,0.00985
+states,flow,error_share_working,0.00249,0.00806,0.00824
+states,flow,floor_tv_cells,0.05282,0.00912,0.05356
+states,flow,floor_tv_joint,0.01838,0.00402,0.0188
+states,flow,tv_cells,0.11233,0.01826,0.11373
+states,flow,tv_joint,0.04879,0.00733,0.04931
+states,no change,error_mean_earnings,1.31497,0.46975,1.3924
+states,no change,error_mean_hours,0.2888,0.35845,0.45329
+states,no change,error_median_earnings_workers,1.16901,0.73909,1.37315
+states,no change,error_share_40_hours,-0.00083,0.00653,0.00642
+states,no change,error_share_50_weeks,0.011,0.009,0.01407
+states,no change,error_share_medicaid,0.04533,0.03119,0.05458
+states,no change,error_share_uninsured,-0.07876,0.02125,0.08144
+states,no change,error_share_working,0.00363,0.00745,0.00812
+states,no change,floor_tv_cells,0.05282,0.00912,0.05356
+states,no change,floor_tv_joint,0.01838,0.00402,0.0188
+states,no change,tv_cells,0.14418,0.02144,0.14568
+states,no change,tv_joint,0.09482,0.02136,0.09708
