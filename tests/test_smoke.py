@@ -71,3 +71,32 @@ def test_entropic_plan_draws_split_an_atom_and_match_the_map_on_average():
     q = np.zeros((4000, 1))
     draws = entropic_draws(B, g, 0.5, q, rng)
     assert draws.std() > 0.5 and abs(draws.mean() - entropic_map(B, g, 0.5, q[:1])[0, 0]) < 0.05
+
+
+def _mean(F):
+    return float(np.sum(np.arange(len(F)) * np.diff(np.r_[0.0, F])))
+
+
+def test_discrete_cic_matches_the_binary_examples_of_athey_and_imbens():
+    from ottransport.cic import discrete_cic_cdfs
+
+    # Bounds: E[Y01] > E[Y00], so E[Y^N_11] lies in [E[Y10], 1].
+    lo, pt, hi = discrete_cic_cdfs([0.8, 0.2], [0.5, 0.5], [0.6, 0.4])
+    assert _mean(lo) == pytest.approx(1.0) and _mean(hi) == pytest.approx(0.4)
+    assert _mean(hi) <= _mean(pt) <= _mean(lo)
+    # Point identification under conditional independence: E[Y00] .2, E[Y01] .8, E[Y10] .5 give .875.
+    assert _mean(discrete_cic_cdfs([0.8, 0.2], [0.2, 0.8], [0.5, 0.5])[1]) == pytest.approx(0.875)
+
+
+def test_discrete_cic_bounds_collapse_without_a_time_change_and_hold_the_point():
+    from ottransport.cic import discrete_cic_cdfs
+
+    rng = np.random.default_rng(0)
+    p00, p01, p10 = (rng.random(8) * (rng.random(8) > 0.2) + 1e-3 * (i == 0) for i in range(3))
+    lo, pt, hi = discrete_cic_cdfs(p00, p00, p10)
+    assert np.allclose(lo, hi) and np.allclose(pt, hi)
+    lo, pt, hi = discrete_cic_cdfs(p00, p01, p10)
+    assert np.all(lo <= pt + 1e-12) and np.all(pt <= hi + 1e-12)
+    assert all(np.all(np.diff(f) >= -1e-12) and f[-1] == pytest.approx(1.0) for f in (lo, pt, hi))
+    lo, pt, hi = discrete_cic_cdfs(p00, p01, p00)
+    assert np.allclose(pt, np.cumsum(p01) / p01.sum())

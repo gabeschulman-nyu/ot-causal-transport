@@ -220,6 +220,51 @@ Findings:
 - The best validation loss came at the last or near-last step (3,400 to 4,000 of 4,000) in about 60% of fits, so
   longer training may help.
 
+## ACS: bounds on the hours effects
+
+`results/acs_bounds` (commit 8a975b3). Usual hours are whole numbers (52% report 40), and the methods above break
+the ties with uniform noise on (-0.5, 0.5). That noise assumes the unobserved rank is independent of the group
+given hours. Without it the discrete changes-in-changes model of Athey and Imbens (2006, Theorem 4.1 in
+Econometrica; 4.2 in NBER t0280) identifies only bounds. Within each of the 48 cells, from the weighted empirical
+CDFs of whole hours in the source group's two years (F00, F01) and the target's first year (F10), the
+counterfactual CDF lies between F10(F00^(-1)(F01)) and F10(F00^-1(F01)), where the two inverses take the largest
+and the smallest support point of F00 at the level F01(y). The cells are combined with the target's second-year
+shares, as above. The point under the independence assumption (their Theorem 4.1 in t0280) is the same computation
+with F00 interpolated between support points, and it lies within the bounds. The runs reuse the states drawn
+above. "Bounds" is the identified set on the full sample; "95% interval for the set" takes the 2.5% quantile of
+the lower bound and the 97.5% quantile of the upper bound over the 100 state resamples.
+
+| Direction | Estimand | Bounds | 95% interval for the set | Point under independence | Placebo: bounds contain 0 | Placebo: width |
+| --- | --- | --- | --- | --- | --- | --- |
+| ATT | mean hours | (-2.05, 0.78) | (-2.70, 1.39) | +0.04 (-0.18, 0.20) | 50 of 50 | 3.1 |
+| ATT | 35+ hours (points) | (-1.0, 1.5) | (-2.0, 4.0) | +0.2 (-0.3, 0.9) | 50 of 50 | 3.1 |
+| ATC | mean hours | (-0.59, 2.50) | (-1.02, 2.88) | +0.10 (-0.05, 0.24) | 50 of 50 | 3.1 |
+| ATC | 35+ hours (points) | (-0.8, 1.7) | (-1.6, 2.4) | +0.3 (-0.2, 0.9) | 49 of 50 | 2.9 |
+
+Before the expansion (2011 to 2013): ATT mean hours (-1.93, 0.91), point -0.10; ATC (-1.36, 1.74), point -0.05.
+
+Share of runs whose estimate of the 35+ hours effect lies within the same run's bounds (`within_bounds.csv`; 2013
+to 2015, state resamples / placebo splits):
+
+| Method | ATT | ATC |
+| --- | --- | --- |
+| OT map within cells, OT map without x | 1.00 / 1.00 | 1.00 / 1.00 |
+| entropic map within cells | 0.98 / 0.96 | 0.94 / 0.94 |
+| DiD given x | 0.93 / 0.96 | 0.65 / 0.92 |
+| flow given covariates | 0.94 / 0.90 | 0.88 / 0.80 |
+| flow given x and group | 0.88 / 0.88 | 0.67 / 0.86 |
+
+Findings:
+
+- Without an assumption on how ties at whole hours are broken, the data do not sign the effect on mean hours: the
+  identified set is about 3 hours wide, and every method's estimate lies inside it in every run but one (one
+  state resample of the cell flow's ATC).
+- The point under independence agrees with the methods above on mean hours (+0.04 and +0.10). On the 35+ hours
+  share it gives +0.2 and +0.3 points with placebo mean 0.0, close to the exact OT maps (+0.2 and +0.3) and away
+  from the +0.9 to +1.3 points of DiD, the entropic map and the flows. Those methods fall outside the bounds in
+  some runs, mostly for the ATC, which is consistent with their 35+ hours estimates being an artifact of the
+  40-hour atom.
+
 ## ACS: several outcomes at once
 
 `results/acs_mixed` (commit 8c0f514); method, designs and full results in `docs/mixed_outcomes.md`. Everyone in the

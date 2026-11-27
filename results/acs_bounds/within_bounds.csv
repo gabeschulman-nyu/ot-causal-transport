@@ -1,0 +1,121 @@
+design,direction,method,stat,kind,share_within,source
+main,atc,DiD given x,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,DiD given x,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,DiD given x,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,DiD given x,effect_share_35_hours,boot,0.65,results/acs_cic/runs.csv.gz
+main,atc,DiD given x,effect_share_35_hours,placebo,0.92,results/acs_cic/runs.csv.gz
+main,atc,DiD given x,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_share_35_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,OT map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_share_35_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,"OT map, no x (Torous et al.)",effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_share_35_hours,boot,0.94,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_share_35_hours,placebo,0.94,results/acs_cic/runs.csv.gz
+main,atc,entropic map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_mean_hours,boot,0.99,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_share_35_hours,boot,0.67,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_share_35_hours,placebo,0.86,results/acs_cic/runs.csv.gz
+main,atc,flow given x and group,effect_share_35_hours,point,0.7,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_share_35_hours,boot,0.93,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_share_35_hours,placebo,0.96,results/acs_cic/runs.csv.gz
+main,att,DiD given x,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_share_35_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,OT map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_share_35_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,"OT map, no x (Torous et al.)",effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_share_35_hours,boot,0.98,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_share_35_hours,placebo,0.96,results/acs_cic/runs.csv.gz
+main,att,entropic map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_mean_hours,placebo,1.0,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_share_35_hours,boot,0.88,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_share_35_hours,placebo,0.88,results/acs_cic/runs.csv.gz
+main,att,flow given x and group,effect_share_35_hours,point,0.7,results/acs_cic/runs.csv.gz
+pre,atc,DiD given x,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,DiD given x,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,DiD given x,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,DiD given x,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,OT map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,OT map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,OT map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,OT map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,"OT map, no x (Torous et al.)",effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,"OT map, no x (Torous et al.)",effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,"OT map, no x (Torous et al.)",effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,"OT map, no x (Torous et al.)",effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,entropic map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,entropic map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,entropic map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,entropic map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,flow given x and group,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,atc,flow given x and group,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,atc,flow given x and group,effect_share_35_hours,boot,0.92,results/acs_cic/runs.csv.gz
+pre,atc,flow given x and group,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,DiD given x,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,DiD given x,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,DiD given x,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,DiD given x,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,OT map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,OT map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,OT map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,OT map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,"OT map, no x (Torous et al.)",effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,"OT map, no x (Torous et al.)",effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,"OT map, no x (Torous et al.)",effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,"OT map, no x (Torous et al.)",effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,entropic map within cells,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,entropic map within cells,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,entropic map within cells,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,entropic map within cells,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,flow given x and group,effect_mean_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,flow given x and group,effect_mean_hours,point,1.0,results/acs_cic/runs.csv.gz
+pre,att,flow given x and group,effect_share_35_hours,boot,1.0,results/acs_cic/runs.csv.gz
+pre,att,flow given x and group,effect_share_35_hours,point,1.0,results/acs_cic/runs.csv.gz
+main,atc,flow given covariates,effect_mean_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,atc,flow given covariates,effect_mean_hours,placebo,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,atc,flow given covariates,effect_mean_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,atc,flow given covariates,effect_share_35_hours,boot,0.88,results/acs_flow_x/runs_cic.csv.gz
+main,atc,flow given covariates,effect_share_35_hours,placebo,0.8,results/acs_flow_x/runs_cic.csv.gz
+main,atc,flow given covariates,effect_share_35_hours,point,0.9,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_mean_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_mean_hours,placebo,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_mean_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_share_35_hours,boot,0.94,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_share_35_hours,placebo,0.9,results/acs_flow_x/runs_cic.csv.gz
+main,att,flow given covariates,effect_share_35_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,atc,flow given covariates,effect_mean_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,atc,flow given covariates,effect_mean_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,atc,flow given covariates,effect_share_35_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,atc,flow given covariates,effect_share_35_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,att,flow given covariates,effect_mean_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,att,flow given covariates,effect_mean_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,att,flow given covariates,effect_share_35_hours,boot,1.0,results/acs_flow_x/runs_cic.csv.gz
+pre,att,flow given covariates,effect_share_35_hours,point,1.0,results/acs_flow_x/runs_cic.csv.gz

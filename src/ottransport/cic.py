@@ -153,6 +153,31 @@ def tensorized_cic(c: Ctx):
     return c.out(mt + out)
 
 
+def discrete_cic_cdfs(p00, p01, p10, tol=1e-12):
+    """Changes-in-changes for an outcome on a grid of values (Athey and Imbens 2006, discrete model).
+
+    p00, p01, p10: weights on the same grid for the source group's first and second years and the target's first
+    year. Returns three CDFs on the grid for the target's second-year outcome without treatment: the lower bound
+    F10(F00^(-1)(F01)), the point identified when U is independent of the group given the outcome (the assumption
+    behind breaking ties with uniform noise), and the upper bound F10(F00^-1(F01)), with F^-1(q) the smallest and
+    F^(-1)(q) the largest support point of F00 at which F00 >= q and F00 <= q (Theorems 4.1 and 4.2 of NBER t0280;
+    4.1 is the bounds result in the Econometrica version). Each CDF puts its mass on the support of p01; target
+    mass above the largest source first-year value goes to the top.
+    """
+    F00, F01, F10 = (np.cumsum(p) / np.sum(p) for p in (p00, p01, p10))
+    s00, s01 = np.flatnonzero(np.asarray(p00) > 0), np.flatnonzero(np.asarray(p01) > 0)
+    F00[s00[-1]:], F01[s01[-1]:] = 1.0, 1.0
+    a, b = F00[s00], F10[s00].copy()
+    b[-1] = 1.0
+    q = F01[s01]
+    upper = b[np.minimum(np.searchsorted(a, q - tol), len(a) - 1)]
+    k = np.searchsorted(a, q + tol, side="right") - 1
+    lower = np.where(k >= 0, b[np.maximum(k, 0)], 0.0)
+    point = np.interp(q, np.r_[0.0, a], np.r_[0.0, b])
+    at = np.searchsorted(s01, np.arange(len(F01)), side="right") - 1  # last support point of p01 at or below
+    return tuple(np.where(at >= 0, f[np.maximum(at, 0)], 0.0) for f in (lower, point, upper))
+
+
 METHODS = {"additive shift": additive, "OT map": ot_map, "entropic map": entropic}
 
 

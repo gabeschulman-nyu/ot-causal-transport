@@ -1,0 +1,35 @@
+{
+ "git_commit": "8a975b3f690cc053a3983642905d502d8c20774f",
+ "designs": {
+  "main": {
+   "years": [
+    2013,
+    2015
+   ],
+   "point": 10,
+   "boot": 100,
+   "placebo": 50,
+   "seed": 0
+  },
+  "pre": {
+   "years": [
+    2011,
+    2013
+   ],
+   "point": 10,
+   "boot": 50,
+   "placebo": 0,
+   "seed": 10000
+  }
+ },
+ "min_cell": 20,
+ "compare": {
+  "results/acs_cic/runs.csv.gz": [
+   "0e23868f5a39a286ea2d8c57fdb3809166ff106d",
+   "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
+  ],
+  "results/acs_flow_x/runs_cic.csv.gz": [
+   "d879e067f044288e421fd6abe5f1de6a5fb9fa45"
+  ]
+ }
+}
