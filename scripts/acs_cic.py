@@ -29,12 +29,11 @@ Methods, each using every row of the source group:
   OT map within cells: the same within each cell, on draws of up to 3,000 rows.
   entropic map within cells: the entropic map of Pooladian and Niles-Weed (cic.entropic_map) on the same draws, with
       eps 0.01 times the total variance of the draw's first year, as in card_krueger.py and torous_sims.py.
-  flow given x and group: one OT conditional flow (flow.py) with conditions (cell, group), fit on both groups with
-      person weights in its minibatch draws; one fit gives both directions.
 A cell with fewer than 20 source rows in either year borrows its sex x age x education cell for the cell methods.
 Each method draws from its own random stream (seeded by the run and the method), so a method's numbers do not depend
-on which other methods run with it. The methods run in three parts with the same samples: --part base (DiD and both
-exact OT maps), --part flow and --part entropic; the flow and the entropic map use a GPU when one is available.
+on which other methods run with it. The methods run in two parts with the same samples: --part base (DiD and both
+exact OT maps) and --part entropic, which uses a GPU when one is available. The OT conditional flow given the cells
+that earlier versions ran is retired; the mixed-outcome flow (acs_mixed.py) replaces it.
 --aggregate keeps the rows of an earlier runs.csv.gz for every method that the new rows files do not include, so
 one part can be rerun alone.
 
@@ -43,7 +42,6 @@ observed sample (3,000 each), overall and within the 12 sex x age x education ce
 by share); differences in means, quantiles, correlation and the share working 35 hours or more.
 
     OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part base --task-id 0 --out results/acs_cic  # 1 of 220
-    OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part flow --task-id 0 --out results/acs_cic
     OT_DATA_DIR=<data> uv run python scripts/acs_cic.py --part entropic --task-id 0 --out results/acs_cic
     uv run python scripts/acs_cic.py --aggregate --out results/acs_cic
 """
@@ -59,7 +57,6 @@ import torch
 from ottransport.acs import analysis_sample, draw, expansion_group, group_years, summaries
 from ottransport.cic import _exact_ot_map, _nn_extend, entropic_map, entropic_potential, w2
 from ottransport.data import load_acs
-from ottransport.flow import fit_flow, transport_rows
 from ottransport.runlog import git_commit
 
 YCOLS = ["hours", "log_wage"]
@@ -67,15 +64,11 @@ DESIGNS = {"main": dict(years=(2013, 2015), point=10, boot=100, placebo=50, seed
            "pre": dict(years=(2011, 2013), point=10, boot=50, placebo=0, seed=10_000)}
 RUNS = [(g, k, r) for g, s in DESIGNS.items() for k in ("point", "boot", "placebo") for r in range(s[k])]
 N_DRAW, MIN_CELL, EPS = 3000, 20, 0.01
-FLOW = dict(steps=4000, groups=32, batch=128, width=128, depth=3)
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # the flow and Sinkhorn; exact OT runs on the CPU
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"  # Sinkhorn; exact OT runs on the CPU
 N_COARSE, N_CELLS = 12, 48
-METHODS = ["DiD given x", "OT map, no x (Torous et al.)", "OT map within cells", "entropic map within cells",
-           "flow given x and group"]
-PARTS = {"base": METHODS[:3], "flow": ["flow given x and group"], "entropic": ["entropic map within cells"]}
+METHODS = ["DiD given x", "OT map, no x (Torous et al.)", "OT map within cells", "entropic map within cells"]
+PARTS = {"base": METHODS[:3], "entropic": ["entropic map within cells"]}
 # cell = 4 * (6 female + 2 age band + diploma or GED) + race and ethnicity (0 white, 1 Hispanic, 2 Black, 3 other)
-FEATURES = np.array([[c // 6, (c % 6) // 2 / 2, c % 2, r == 1, r == 2, r == 3] for c in range(N_COARSE)
-                     for r in range(4)], float)
 
 
 def sample(design):
@@ -122,7 +115,7 @@ def per_cell(src, q, cell, coarse, fit):
     return out
 
 
-def predict(method, Y, w, cell, coarse, src, q, flow, g_src, rng):
+def predict(method, Y, w, cell, coarse, src, q, rng):
     """Counterfactual second-year outcomes for the target rows q from one method, in the units of Y."""
     mean = lambda s: np.average(Y[s], axis=0, weights=w[s])  # noqa: E731
     if method == "DiD given x":
@@ -133,8 +126,7 @@ def predict(method, Y, w, cell, coarse, src, q, flow, g_src, rng):
         return per_cell(src, q, cell, coarse, lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, exact))
     if method == "entropic map within cells":
         return per_cell(src, q, cell, coarse, lambda s0, s1, i: by_draws(s0, s1, i, Y, w, rng, entropic))
-    feats = np.column_stack([FEATURES[cell[q]], np.full(len(q), g_src)])
-    return np.vstack([transport_rows(flow, Y[q[i]], feats[i]) for i in np.array_split(np.arange(len(q)), 10)])
+    raise ValueError(method)
 
 
 def scores(cf, rw, q, obs, Y, w, coarse, rng):
@@ -164,16 +156,8 @@ def run_task(task_id, part):
     sd = Y[ix[0]].std(0)
     Ys = Y / sd
     t = time.time()
-    flow, diag, flow_sec = None, {}, np.nan
-    if "flow given x and group" in PARTS[part]:
-        ctx = np.column_stack([np.vstack([FEATURES, FEATURES]), np.repeat([0, 1], N_CELLS)])
-        flow, diag = fit_flow(Ys[np.r_[ix[0], ix[2]]], np.r_[cell[ix[0]], cell[ix[2]] + N_CELLS],
-                              Ys[np.r_[ix[1], ix[3]]], np.r_[cell[ix[1]], cell[ix[3]] + N_CELLS], ctx,
-                              w0=w[np.r_[ix[0], ix[2]]], w1=w[np.r_[ix[1], ix[3]]], seed=seed, device=DEVICE, **FLOW)
-        flow_sec = time.time() - t
     rows = []
-    for di, (direction, src, tgt0, tgt1, g_src) in enumerate((("att", ix[:2], ix[2], ix[3], 0),
-                                                             ("atc", ix[2:], ix[0], ix[1], 1))):
+    for di, (direction, src, tgt0, tgt1) in enumerate((("att", ix[:2], ix[2], ix[3]), ("atc", ix[2:], ix[0], ix[1]))):
         share = [np.bincount(cell[i], weights=w[i], minlength=N_CELLS) for i in (tgt0, tgt1)]
         rw = w[tgt0] * (share[1] / share[1].sum() / np.maximum(share[0] / share[0].sum(), 1e-12))[cell[tgt0]]
         obs = summaries(Y[tgt1], w[tgt1], YCOLS)
@@ -181,16 +165,14 @@ def run_task(task_id, part):
         for method in PARTS[part]:
             mrng = np.random.default_rng([seed, di, METHODS.index(method)])
             t1 = time.time()
-            cf = predict(method, Ys, w, cell, coarse, src, tgt0, flow, g_src, mrng)
+            cf = predict(method, Ys, w, cell, coarse, src, tgt0, mrng)
             row = dict(design=design, direction=direction, kind=kind, rep=rep, method=method, sec=time.time() - t1,
                        **scores(cf, rw, tgt0, tgt1, Ys, w, coarse, mrng))
             row.update({f"effect_{k}": sign * (obs[k] - v) for k, v in summaries(cf * sd, rw, YCOLS).items()})
             row.update({f"observed_{k}": v for k, v in obs.items()})
-            if method.startswith("flow"):
-                row.update(flow_sec=flow_sec, flow_best_step=diag["best_step"])
             rows.append(row)
     rows = pd.DataFrame(rows)
-    print(f"{design} {kind} {rep} {part}: {time.time() - t:.0f}s (flow fit {flow_sec:.0f}s); "
+    print(f"{design} {kind} {rep} {part}: {time.time() - t:.0f}s; "
           + ", ".join(f"{m} {v:.0f}s" for m, v in rows.groupby("method", sort=False).sec.sum().items()), flush=True)
     return rows
 
@@ -260,7 +242,7 @@ def main():
     run_task(args.task_id, args.part).to_csv(args.out / f"rows_{tag}.csv", index=False)
     (args.out / f"run_metadata_{tag}.json").write_text(json.dumps(dict(
         git_commit=git_commit(), run=RUNS[args.task_id], part=args.part, device=DEVICE, designs=DESIGNS,
-        n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS, flow=FLOW), indent=1))
+        n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS), indent=1))
 
 
 if __name__ == "__main__":

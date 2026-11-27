@@ -33,7 +33,7 @@ from ottransport.cic import discrete_cic_cdfs
 from ottransport.runlog import git_commit
 
 ESTIMANDS = ("mean_hours", "share_35_hours")
-COMPARE = [Path("results/acs_cic/runs.csv.gz"), Path("results/acs_flow_x/runs_cic.csv.gz")]
+COMPARE = [Path("results/acs_cic/runs.csv.gz")]
 
 
 def estimands(F):
