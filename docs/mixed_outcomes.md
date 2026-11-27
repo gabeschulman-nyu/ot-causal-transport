@@ -235,9 +235,15 @@ hours band × weeks bin × insurance. Mean joint TV:
 - The decoder is trained on codes of real rows. Flow outputs that land between the training codes are decoded by
   extrapolation. A decoder trained on the flow's own outputs, or a check of how far the outputs fall from the coded
   real rows, would measure how much error comes from that mismatch.
-- The best flow checkpoint is at step 3,800 of 4,000 in the median fit. A longer schedule may lower the error further.
-- The flow's error at 40 hours is 1.4 to 3.4 times that of no change. A coding with a narrower noise sd for large
-  atoms would test whether the noise is the source.
+- A follow-up in the source repository (`scripts/flow_checks.py` at commit 38c125c, held-out cells and placebo
+  splits) tested a longer schedule and narrower noise for large atoms. Fitting for 12,000 steps raises joint TV by
+  0.002 (cells) and 0.0045 (placebo), so the late best checkpoints of the 4,000-step fits reflect the cosine decay of
+  the learning rate.
+- The excess at 40 hours comes from the flow. Coding and decoding the true rows with no flow gives a share at 40 hours
+  within 0.001 of the truth, and the flow places 1.1 to 1.4 points too much of its output in the 40-hour slice.
+  Capping the noise sd of wide slices at 0.1 removes the excess. With 4,000 steps it raises joint TV by 0.002 to
+  0.0045, and with 12,000 steps it matches the 4,000-step flow at three times the fit time. The method here keeps the
+  uncapped noise and 4,000 steps.
 - The pre-period result says the cross-group assumption fails before 2014 for every method. Covariates that explain
   the different 2011 to 2013 changes would be needed before the effects can be read without that caveat.
 
