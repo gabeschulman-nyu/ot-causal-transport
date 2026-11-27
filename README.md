@@ -33,6 +33,11 @@ make notebook     # the start-here notebook: Card and Krueger plus one simulatio
 - entropic map: Sinkhorn plus barycentric projection (Pooladian and Niles-Weed 2021), defined at every point;
 - Monge-gap map: a neural map fit with the Monge-gap penalty (Uscidda and Cuturi 2023).
 
+`src/ottransport/mixed.py`: changes-in-changes for several outcomes at once, some of them discrete. A fixed coding
+puts ordered levels, amounts and unordered categories on one continuous scale, an OT conditional flow given each
+row's covariates moves the codes, and a classifier decodes them back to valid outcomes. Applied to four outcomes of
+the ACS Medicaid-expansion sample; method and results in `docs/mixed_outcomes.md`.
+
 ## Results
 
 `docs/results.md`. Earlier code and results are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags
@@ -43,12 +48,13 @@ Kang, Many Labs 1, Parse and Tahoe-100M). The Tahoe-100M work continues in `gabe
 ## Layout
 
 ```
-src/ottransport/   cic.py (estimators, W2), monge_gap.py (neural map), data.py (Card and Krueger, ACS)
+src/ottransport/   cic.py (estimators, W2), monge_gap.py (neural map), mixed.py (mixed outcomes), data.py (Card and
+                   Krueger, ACS)
 scripts/           torous_sims.py, card_krueger.py, demo_synthetic.py
 notebooks/         start_here.ipynb
 slurm/             run.sbatch (any script, single job or array) and smoke.sbatch (reproducibility check)
 results/           one folder per study, each with run_metadata*.json recording the git commit
-docs/              start_here.md, results.md, cluster.md
+docs/              start_here.md, results.md, mixed_outcomes.md, cluster.md
 ```
 
 ## Data policy

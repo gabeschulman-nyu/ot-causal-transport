@@ -128,7 +128,10 @@ Each item is sized for one person and one pull request.
    `scripts/acs_cic.py` runs conditional changes-in-changes on the worker outcomes in 48 covariate cells, with state
    resamples, a placebo on the control states and a 2011 to 2013 placebo period (`results/acs_cic`, summary in
    `docs/results.md`). `scripts/acs_holdout.py` scores each method on held-out rows and held-out states. `scripts/acs_flow_x.py` runs the flow
-   given each worker's own covariates on the same samples (`results/acs_flow_x`). `scripts/acs_bounds.py` gives
+   given each worker's own covariates on the same samples (`results/acs_flow_x`). `scripts/acs_mixed.py` takes
+   everyone in the sample, working or not, and transports four outcomes at once (hours, earnings, weeks worked,
+   insurance type) with the flow on coded outcomes in `ottransport.mixed` (`results/acs_mixed`, method and results
+   in `docs/mixed_outcomes.md`). `scripts/acs_bounds.py` gives
    the Athey and Imbens bounds on the hours effects, which need no tie-breaking assumption (`results/acs_bounds`).
 
 ## Rules

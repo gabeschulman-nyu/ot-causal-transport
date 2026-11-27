@@ -265,6 +265,33 @@ Findings:
   some runs, mostly for the ATC, which is consistent with their 35+ hours estimates being an artifact of the
   40-hour atom.
 
+## ACS: several outcomes at once
+
+`results/acs_mixed` (commit 8c0f514); method, designs and full results in `docs/mixed_outcomes.md`. Everyone in the
+sample, working or not, with four outcomes: usual weekly hours, earnings, weeks worked and insurance type (uninsured,
+Medicaid, other). Each outcome is coded into a continuous vector, moved by the OT conditional flow given each row's
+covariates, and decoded by a classifier draw. The comparators are exact OT maps on the coded outcomes, within 48 cells
+or given covariates within 12 cells.
+
+Mean joint TV over 504 outcome cells, relative TV in parentheses (0 recovers the whole change, 1 is no change):
+
+| method | rows | states | people not seen (cells) | placebo | pre-period |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| no change | 0.095 (1.00) | 0.095 (1.00) | 0.092 (1.00) | 0.069 (1.00) | 0.035 (1.00) |
+| OT map within cells | 0.044 (0.34) | 0.052 (0.43) | 0.062 (0.62) | 0.046 (0.61) | 0.063 (2.03) |
+| OT map given covariates | 0.051 (0.44) | 0.059 (0.53) | 0.082 (0.88) | 0.055 (0.76) | 0.080 (2.64) |
+| flow | 0.041 (0.31) | 0.049 (0.40) | 0.042 (0.36) | 0.038 (0.47) | 0.042 (1.25) |
+
+- The flow has the lowest joint TV in every design, and its lead is largest on people the fit has not seen (relative
+  TV 0.36 against 0.62).
+- Before the expansion every method does worse than no change, so the cross-group assumption appears not to hold in
+  2011 to 2013.
+- The flow puts the expansion's effect on Medicaid enrolment at +9.1 (ATT) and +9.5 (ATC) points, and on the
+  uninsured share at −6.2 and −7.5 points, against +7.1 and −4.0 for DiD. It shows no effect on the share working,
+  hours or earnings beyond its own placebo error.
+
+![relative TV by design](../results/acs_mixed/relative_tv.png)
+
 ## Conditional changes-in-changes: simulations
 
 `results/condot_sims` (commit 93af9a2) and `results/condot_rotated` (commit 7458915); setup and methods in
