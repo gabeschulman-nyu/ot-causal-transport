@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ottransport.acs import analysis_sample, expansion_group
+from ottransport.acs import analysis_sample, analysis_sample_all, expansion_group
 from ottransport.data import ACS_STATES
 
 
@@ -22,6 +22,15 @@ def test_analysis_sample_keeps_low_education_citizens_in_kept_states():
     assert s.state.tolist() == ["ny", "tx"] and s.group.tolist() == ["treated", "control"]
     assert s.worker.tolist() == [1, 0] and s.period.tolist() == [0, 1]
 
+
+
+def test_sample_of_everyone_zeroes_the_outcomes_of_non_workers():
+    d = pd.DataFrame(dict(year=[2013, 2015, 2015, 2015], state=["ny", "tx", "tx", "tx"], AGEP=[30, 40, 50, 60],
+                          CIT=1, SCHL=16, PWGTP=1, HICOV=[1, 2, 1, 1], HINS4=[2, 2, 1, 2], WKHP=[40, None, 20, 30],
+                          WKW=[1, None, 3, None], WAGP=[2e4, 0, 5e3, 1e4], SEMP=[0, 0, 1e3, 0]))
+    s = analysis_sample_all(d)
+    assert s.hours.tolist() == [40, 0, 20] and s.weeks.tolist() == [6, 0, 4]  # the worker missing weeks is dropped
+    assert s.earnings.tolist() == [2e4, 0, 6e3] and s.insurance.tolist() == [2, 0, 1]
 
 def test_placebo_cells_use_control_states_only():
     import numpy as np

@@ -72,7 +72,7 @@ ACS_STATES = sorted({k.split("csv_p")[1][:2] for k in ACS_SHA256})
 # Person variables kept by default (see the PUMS data dictionary of each year): identifiers and weights, demographics,
 # work and income, health insurance. Dollar amounts are in that year's dollars; multiply by ADJINC / 1e6.
 ACS_COLUMNS = ["SERIALNO", "ST", "PUMA", "PWGTP", "ADJINC", "AGEP", "SEX", "RAC1P", "HISP", "CIT", "MAR", "SCHL",
-               "ESR", "WKHP", "WAGP", "PINCP", "POVPIP", "HICOV", "HINS1", "HINS2", "HINS4"]
+               "ESR", "WKHP", "WAGP", "SEMP", "PINCP", "POVPIP", "HICOV", "HINS1", "HINS2", "HINS4", "WKW"]
 
 
 def fetch_acs_pums(year: int, state: str, directory: Path | None = None) -> Path:
@@ -105,7 +105,7 @@ def load_acs(years=(2013, 2015), states=None, columns=ACS_COLUMNS, min_age: int 
                 with z.open(name) as f:
                     d = pd.read_csv(f, usecols=lambda c: c in columns, low_memory=False)
             d = d[(d.AGEP >= min_age) & (d.AGEP <= max_age)]
-            for c in ("WAGP", "PINCP"):
+            for c in ("WAGP", "SEMP", "PINCP"):
                 if c in d and "ADJINC" in d:
                     d[c] = d[c] * d.ADJINC / 1e6
             frames.append(d.assign(year=year, state=state))
