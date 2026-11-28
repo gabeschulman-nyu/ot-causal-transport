@@ -107,16 +107,19 @@ Mean joint TV, relative TV in parentheses:
 | OT map given covariates | 0.051 (0.44) | 0.059 (0.53) | 0.082 (0.88) | 0.055 (0.76) | 0.080 (2.64) |
 | flow | 0.041 (0.31) | 0.049 (0.40) | 0.042 (0.36) | 0.038 (0.47) | 0.042 (1.25) |
 
-**Accuracy.** The flow has the lowest joint TV in every design. In rows and states it leads the OT map within cells by
-0.003, and both recover 57% to 69% of the change. On held-out cells the flow recovers 64% of the joint change and 58%
-of the change within cells, against 38% and 22% for the OT map within cells. An OT map can send a row only to an
-observed row of a cell it has seen, while the flow conditions on covariates. In the placebo the flow recovers 53% of
-the joint change, and both OT maps are worse than no change within cells (relative TV 1.10 and 1.24).
+**Accuracy.** The flow has the lowest joint TV in every design. The largest gain is on held-out cells, demographic
+groups left out of fitting entirely. There the flow's joint TV is 0.042, against 0.062 for the OT map within cells and
+0.092 for no change (sampling floor 0.014), and its TV within the 12 cells is 0.057, against 0.086 and 0.103 (floor
+0.023). An OT map can send a row only to an observed row of a cell it has seen, while the flow conditions on
+covariates. In rows and states the flow leads the OT map within cells by 0.003 joint TV.
 
 **Summaries.** Insurance changed the most between 2013 and 2015. The flow's errors in the uninsured and Medicaid
-shares are 0.004 to 0.010 in rows, states, cells, and placebo, and its error in mean earnings is a third to a half of
+shares are 0.004 to 0.010 in rows, states, and cells, and its error in mean earnings is a third to a half of
 no change's. The share at 40 hours barely changed, and the flow's error there (0.007 to 0.009) is 1.4 to 3.4 times
 that of no change. Every summary is in `results/acs_mixed/summary.md`.
+
+**Placebo check.** Where the true effect is zero, the flow's error in the Medicaid and uninsured shares is about one
+percentage point (RMSE 0.010 and 0.008), which gives a scale for the effect estimates below.
 
 **Effects.** Estimates on the actual states, with the bootstrap sd in parentheses, and the flow's RMSE in the placebo
 design (true effect zero):
@@ -138,8 +141,8 @@ The flow finds no effect on the share working (−0.2 and −0.4 points), as DiD
 effects of opposite sign for the ATT and the ATC (−0.9 and +1.2 points). The flow's estimates for hours and earnings
 are within 1.4 times its placebo error.
 
-**Pre-period.** Between 2011 and 2013 the two groups changed little (no-change joint TV 0.035), and every method is
-worse than no change, with relative TV of 1.25 for the flow and 2.0 to 2.6 for the OT maps. Because the groups'
+**Pre-period.** Between 2011 and 2013 the two groups changed little, and every method is worse than no change, with
+joint TV of 0.042 for the flow and 0.063 and 0.080 for the OT maps, against 0.035 for no change. Because the groups'
 changes differed before the expansion, the assumption that one group's change applies to the other appears to be
 violated in that period. The effect estimates above should be read with that caveat.
 
