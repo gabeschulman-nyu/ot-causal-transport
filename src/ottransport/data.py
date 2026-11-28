@@ -15,7 +15,7 @@ import pandas as pd
 DATA_DIR = Path(os.environ.get("OT_DATA_DIR", Path(__file__).resolve().parents[2] / "data"))
 
 # Card and Krueger (1994, AER 84:772), the data set Torous, Gunsilius and Rigollet (2024, Sec. 4.3) reanalyse.
-# Public on David Card's website, with no formal license; Gabe approved its use on 2026-11-14.
+# Public on David Card's website.
 CK_URL = "https://davidcard.berkeley.edu/data_sets/njmin.zip"
 CK_SHA256 = "41a29aec6b489658b20030d044a2b20a5f5a04b871cde41df057afd6013ba587"
 # (name, first column, last column) of public.dat, 1-based and inclusive, from the codebook in the zip
@@ -110,3 +110,17 @@ def load_acs(years=(2013, 2015), states=None, columns=ACS_COLUMNS, min_age: int 
                     d[c] = d[c] * d.ADJINC / 1e6
             frames.append(d.assign(year=year, state=state))
     return pd.concat(frames, ignore_index=True)
+
+
+def fetch_all(years=(2011, 2013, 2015)) -> None:
+    """Download every file the scripts read (Card and Krueger, ACS person records for every state), about 1.6 GB.
+    Run it once on a login node when compute nodes have no internet access: python -m ottransport.data"""
+    fetch_card_krueger()
+    for year in years:
+        for state in ACS_STATES:
+            fetch_acs_pums(year, state)
+    print(f"data ready in {DATA_DIR}")
+
+
+if __name__ == "__main__":
+    fetch_all()

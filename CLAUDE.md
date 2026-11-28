@@ -12,7 +12,7 @@ https://app.notion.com/p/40f083defa0981e39960de10653f7e4d
   PyTorch) conflicts with `neural`; GPU jobs set `TORCH_BUILD=gpu` for `slurm/run.sbatch`. Never edit `uv.lock` by
   hand; use `uv add`.
 - `make test`, `make smoke` (synthetic, a few minutes), `make notebook`.
-- Data live in `data/` or in `$OT_DATA_DIR`; on BigPurple `data/card_krueger` links to `/gpfs/scratch/gs4342/ot_data/card_krueger`.
+- Data live in `data/` or in `$OT_DATA_DIR`; `make data` downloads all of them.
 - Cluster jobs: `slurm/run.sbatch` runs any script (`{task}` = array index). `docs/cluster.md` lists the command
   behind every results folder; add a row there with each new folder. Check a commit on Cloudburst with
   `make cluster-check`.

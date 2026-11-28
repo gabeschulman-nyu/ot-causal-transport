@@ -82,18 +82,16 @@ Among workers, 52% report a usual week of exactly 40 hours, so the transport est
 
 ## ACS: conditional changes-in-changes on worker outcomes
 
-`results/acs_cic` (commit d1f502c; `summary.csv` has every statistic, `runs.csv.gz` every run). An OT conditional
-flow given the cells and the group also ran on these samples, and a flow given each worker's own covariates
-(`results/acs_flow_x`); the mixed-outcome flow below replaces both, and their results are in git history (commit
-c070568). Outcomes: workers' usual weekly hours, with
-uniform noise on (-0.5, 0.5) to break ties at whole hours, and log wage income, both in units of the control group's
-first-year sd. Covariates: 48 cells of sex, age band, education, and race and ethnicity, all fixed before 2014. ATT
-learns the 2013 to 2015 map on the control group and applies it to treated 2013; ATC learns it on the treated group
-and applies it to control 2013. Every method uses every row, with person weights, and the target's first-year rows
-are reweighted to its second-year cell shares. Estimates are means over 10 full-sample runs; intervals are 95%
-percentiles over 100 resamples of states within each group. The placebo splits the 20 control states into halves of
-10, 50 times; its true effect is zero. Placebo W2 is the W2 from the counterfactual to the observed second year over
-the W2 between two draws of the observed sample (1 is sampling noise), within the 12 sex x age x education cells.
+`results/acs_cic` (commit d1f502c; `summary.csv` has every statistic, `runs.csv.gz` every run). Outcomes: workers'
+usual weekly hours, with uniform noise on (-0.5, 0.5) to break ties at whole hours, and log wage income, both in
+units of the control group's first-year sd. Covariates: 48 cells of sex, age band, education, and race and
+ethnicity, all fixed before 2014. ATT learns the 2013 to 2015 map on the control group and applies it to treated
+2013; ATC learns it on the treated group and applies it to control 2013. Every method uses every row, with person
+weights, and the target's first-year rows are reweighted to its second-year cell shares. Estimates are means over 10
+full-sample runs; intervals are 95% percentiles over 100 resamples of states within each group. The placebo splits
+the 20 control states into halves of 10, 50 times; its true effect is zero. Placebo W2 is the W2 from the
+counterfactual to the observed second year over the W2 between two draws of the observed sample (1 is sampling
+noise), within the 12 sex x age x education cells.
 
 2013 to 2015:
 
@@ -132,9 +130,6 @@ Findings:
 - The covariate cells change little at this sample size: the OT map within cells and the OT map without x give
   close estimates. On the placebo every method reaches a within-cell W2 ratio of 1.07 to 1.16. DiD is as close as
   the maps, which suggests that the 2013 to 2015 change is close to a common shift.
-
-The earlier run without covariates (`results/acs_transport`, with raw and standardized outcomes and a second outcome
-pair) is in git history.
 
 ## ACS: held-out evaluation
 
@@ -311,12 +306,7 @@ the Card and Krueger estimates against Table 2 of Torous et al.
 
 ## Earlier studies
 
-Code and results are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags `archive/six-datasets` and
-`archive/early-studies`; the Tahoe-100M work
-continues in `gabeschulman-nyu/tahoe-cic-flow`.
-
-All W2 values and exact OT maps in those studies were computed with POT's default cap of 100,000 network simplex
-iterations, which stops short of the optimum at a few thousand points per side. Every Tahoe task hit the cap, so the
-earlier Tahoe W2 values are upper bounds and the earlier "OT map" rows used a plan that is not optimal. On random
-5-dimensional samples of the Tahoe sizes the capped W2 was 1% to 6% too high. `cic.exact_plan` now raises the cap
-and checks optimality.
+Code and results of earlier studies are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`,
+under the git tags `archive/early-studies` and `archive/six-datasets`. Their exact OT maps and W2 values used POT's
+default cap of 100,000 network simplex iterations, which stops short of the optimum at a few thousand points per
+side; `cic.exact_plan` now raises the cap and checks optimality.

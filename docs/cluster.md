@@ -29,7 +29,7 @@ sbatch --array=0-179 slurm/run.sbatch scripts/torous_sims.py --out results/torou
 For a GPU job, set `TORCH_BUILD=gpu` and request a GPU. The job then runs with the `gpu` extra (CUDA 12.6 PyTorch,
 which covers V100, A100 and L40S) in its own environment, `.venv-gpu`, so CPU and GPU jobs can share a checkout.
 Build that environment once before an array starts, since array tasks that build it at the same time collide:
-`UV_PROJECT_ENVIRONMENT=.venv-gpu uv sync --frozen --extra gpu --extra singlecell` (in a job on BigPurple).
+`UV_PROJECT_ENVIRONMENT=.venv-gpu uv sync --frozen --extra gpu`.
 
 ```bash
 TORCH_BUILD=gpu sbatch -p <gpu partitions> --gres=gpu:1 --array=0-219 slurm/run.sbatch scripts/acs_cic.py \

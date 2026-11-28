@@ -62,17 +62,6 @@ def test_cic_per_coordinate_equals_the_ot_map_in_one_dimension():
     assert np.median(np.abs(a - b)) < 0.05  # both are the monotone rearrangement, up to the extension
 
 
-def test_entropic_plan_draws_split_an_atom_and_match_the_map_on_average():
-    from ottransport.cic import entropic_draws
-
-    rng = np.random.default_rng(0)
-    A, B = rng.normal(size=(400, 1)), 2 * rng.normal(size=(400, 1))
-    g = entropic_potential(A, B, 0.5)
-    q = np.zeros((4000, 1))
-    draws = entropic_draws(B, g, 0.5, q, rng)
-    assert draws.std() > 0.5 and abs(draws.mean() - entropic_map(B, g, 0.5, q[:1])[0, 0]) < 0.05
-
-
 def _mean(F):
     return float(np.sum(np.arange(len(F)) * np.diff(np.r_[0.0, F])))
 

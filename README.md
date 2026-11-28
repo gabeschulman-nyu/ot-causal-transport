@@ -59,10 +59,10 @@ docs/              start_here.md, results.md, condot.md, mixed_outcomes.md, clus
 
 ## Data policy
 
-Open data only. ACS person records come from the Census Bureau's public-use files, pinned by SHA-256 for 2013 and
-2015. The Card and Krueger file is public on David Card's website with no formal license; Gabe approved
-its use on 2026-11-14. It is downloaded on first use and checked by SHA-256. Credentialed data, such as MIMIC through
-PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to keep the data outside the repo.
+Open data only. ACS person records for 2011, 2013 and 2015 come from the Census Bureau's public-use files, and the
+Card and Krueger file is public on David Card's website. Scripts download them on first use, or `make data`
+downloads all of them (about 1.6 GB); every file is checked against a pinned SHA-256. Set `OT_DATA_DIR` to keep the
+data outside the repo. Credentialed data, such as MIMIC through PhysioNet, never enter the repo or its results.
 
 ## Gaussian processes
 
