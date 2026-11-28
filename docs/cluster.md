@@ -54,8 +54,11 @@ sbatch slurm/run.sbatch scripts/torous_sims.py --task-id 0 --out $SCRATCH/check
 uv run python scripts/check_reproduction.py $SCRATCH/check/rows_000.csv results/torous_sims/results.csv.gz
 ```
 
-Exact OT, DiD and the bounds reproduce to rounding on any machine. Neural fits (the Monge-gap map, the flows) are
-seeded and reproduce on the same kind of device, but differ between CPU and GPU or between GPU models.
+On a Mac rerun of results made on BigPurple's Linux nodes, DiD, changes-in-changes per coordinate, the bounds, the
+entropic map, the GP methods, the ACS design tables and a simulation task with the Monge-gap map all matched to
+1e-10 or better. Exact OT maps on tied outcomes (within the ACS cells, and Card and Krueger's employee counts) can
+pick a different optimal plan on another CPU, which moved a few statistics in the third decimal (for example the
+held-out mean-hours error 0.298 against 0.297). The GPU runs (entropic map on the ACS, the flows) were not rerun.
 
 ## Reproducing each result folder
 
