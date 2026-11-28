@@ -20,11 +20,6 @@ neural = [
 gpu = [
     "torch>=2.4",
 ]
-singlecell = [
-    "anndata>=0.12.19",
-    "h5py>=3.16.0",
-    "pyarrow>=21",
-]
 
 [dependency-groups]
 dev = ["pytest>=8", "jupyterlab>=4", "ipykernel>=6", "nbconvert>=7", "nbformat>=5"]

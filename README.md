@@ -18,10 +18,15 @@ Requires [uv](https://docs.astral.sh/uv/). Python and all package versions are p
 
 ```bash
 make setup        # uv sync --frozen with CPU PyTorch
-make test         # a couple of minutes
-make smoke        # the estimators on synthetic groups, a few minutes
+make test         # about 1.5 minutes
+make smoke        # the estimators on synthetic groups, about 3 minutes
 make notebook     # the start-here notebook: Card and Krueger plus one simulation
+make data         # optional: every data file at once (about 1.6 GB); scripts otherwise download on first use
 ```
+
+Each results folder records the commit it was run from, and `docs/cluster.md` gives the command behind it and how to
+check a rerun against the committed rows (`scripts/check_reproduction.py`). Its last section gives the steps on the
+course cluster, NYU Cloudburst.
 
 ## Estimators
 
@@ -59,10 +64,10 @@ docs/              start_here.md, results.md, condot.md, mixed_outcomes.md, clus
 
 ## Data policy
 
-Open data only. ACS person records come from the Census Bureau's public-use files, pinned by SHA-256 for 2013 and
-2015. The Card and Krueger file is public on David Card's website with no formal license; Gabe approved
-its use on 2026-11-14. It is downloaded on first use and checked by SHA-256. Credentialed data, such as MIMIC through
-PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to keep the data outside the repo.
+Open data only. ACS person records for 2011, 2013 and 2015 come from the Census Bureau's public-use files, and the
+Card and Krueger file is public on David Card's website. Scripts download them on first use, or `make data`
+downloads all of them (about 1.6 GB); every file is checked against a pinned SHA-256. Set `OT_DATA_DIR` to keep the
+data outside the repo. Credentialed data, such as MIMIC through PhysioNet, never enter the repo or its results.
 
 ## Gaussian processes
 

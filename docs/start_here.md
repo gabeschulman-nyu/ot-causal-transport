@@ -102,48 +102,21 @@ def my_estimator(c: Ctx):
 
 ```bash
 make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
-make test      # a couple of minutes
-make smoke     # the synthetic demo, a few minutes
+make test      # about 1.5 minutes
+make smoke     # the synthetic demo, about 3 minutes
 make notebook  # the start-here notebook
 ```
 
 Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`docs/cluster.md`).
 
-## Open work
+## Results
 
-Each item is sized for one person and one pull request.
-
-1. Entropic map: choose eps without the truth by cross-validation within the control group (fit on half of each
-   period, score the mapped held-out Y_C,0 against the held-out Y_C,1); run the simulations at n = 300 to 30,000 to
-   see where the entropic map gains on the exact map and how the best eps moves with n; add the debiased (Sinkhorn
-   divergence) map; and compare subsampling with the bootstrap for intervals.
-2. Card and Krueger: add wages, prices and hours as outcomes (standardized, as in the paper's supplement); study the
-   estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
-   compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
-   wave 1.
-3. Conditional map: `docs/condot.md` sets out conditional changes-in-changes, CondOT (Bunne et al. 2022) and OT
-   conditional flow matching (`ottransport.flow`). `scripts/condot_sims.py` compares them on a simulation with six
-   covariate cells (`results/condot_sims`, summary in `docs/results.md`). Next: the flow on Card and Krueger (chain,
-   ownership and region); the ACS has it (item 4).
-4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
-   of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
-   files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
-   status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
-   workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
-   writes sample sizes and the difference-in-differences first stage (`results/acs_design`), and
-   `scripts/acs_cic.py` runs conditional changes-in-changes on the worker outcomes in 48 covariate cells, with state
-   resamples, a placebo on the control states and a 2011 to 2013 placebo period (`results/acs_cic`, summary in
-   `docs/results.md`). `scripts/acs_holdout.py` scores each method on held-out rows and held-out states, and
-   `scripts/acs_bounds.py` gives the Athey and Imbens bounds on the hours effects, which need no tie-breaking
-   assumption (`results/acs_bounds`). `scripts/acs_mixed.py` takes everyone in the sample, working or not, and
-   transports four outcomes at once (hours, earnings, weeks worked, insurance type) with the flow on coded outcomes
-   in `ottransport.mixed` (`results/acs_mixed`, method and results in `docs/mixed_outcomes.md`).
+`docs/results.md` summarizes every study, and `docs/cluster.md` gives the command behind each folder in `results/`.
+The ACS application (the 2014 Medicaid expansion in the American Community Survey) has its own design notes in the
+docstrings of `scripts/acs_*.py`; the method for several mixed outcomes is in `docs/mixed_outcomes.md`.
 
 ## Rules
 
 - Open data only. Credentialed data never enter the repo.
-- One branch and one pull request per task. No force pushes; nothing goes to `main` without Gabe.
+- One branch and one pull request per task. No force pushes.
 - Results record their git commit; results from a dirty tree are not reported.
-- Earlier studies are kept in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags `archive/early-studies` and
-  `archive/six-datasets`. The Tahoe-100M work
-  moved to Gabe's repository `gabeschulman-nyu/tahoe-cic-flow`.

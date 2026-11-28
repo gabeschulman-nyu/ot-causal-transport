@@ -89,17 +89,6 @@ def entropic_map(B, g, eps, Q, device="cpu"):
     return (torch.softmax(logits, dim=1) @ b).cpu().numpy()
 
 
-def entropic_draws(B, g, eps, Q, rng):
-    """One draw per point of Q from the entropic plan's conditional law, P(B_j | x) = softmax_j((g_j - 1/2 |x - B_j|^2)
-    / eps), by the Gumbel-max trick. Unlike the barycentric map, the draws can split an atom of Q."""
-    import torch
-
-    q, b = torch.as_tensor(Q, dtype=torch.float64), torch.as_tensor(B, dtype=torch.float64)
-    logits = (torch.as_tensor(g)[None, :] - 0.5 * torch.cdist(q, b) ** 2) / eps
-    gumbel = torch.as_tensor(rng.gumbel(size=logits.shape))
-    return B[(logits + gumbel).argmax(1).numpy()]
-
-
 def naive(c: Ctx):
     """Reference: the source treated outcomes, ignoring the target."""
     return c.out(c.y(c.St)[c.rng.integers(len(c.St), size=len(c.Tc))])
@@ -134,12 +123,6 @@ def entropic(c: Ctx, eps: float = 0.1):
     eps is in units of the cost 1/2 |y - y'|^2 on outcomes standardized by the source sd."""
     r0, r1, rt, mt = _location(c)
     return c.out(mt + entropic_map(r1, entropic_potential(r0, r1, eps), eps, rt))
-
-
-def entropic_plan(c: Ctx, eps: float = 0.1):
-    """Draws from the entropic plan between the source arms, given each target control; on residuals given W."""
-    r0, r1, rt, mt = _location(c)
-    return c.out(mt + entropic_draws(r1, entropic_potential(r0, r1, eps), eps, rt, c.rng))
 
 
 def tensorized_cic(c: Ctx):

@@ -153,7 +153,7 @@ violated in that period. The effect estimates above should be read with that cav
 - The flow places 1.1 to 1.4 points too much of its output in the 40-hour slice. The decoder is not the source,
   since coding and decoding the true rows with no flow gives the share at 40 hours to within 0.001. Capping the coding
   noise of large atoms at an sd of 0.1 removes the excess, but matches the current joint TV only with three times as
-  many training steps (`scripts/flow_checks.py` in the source repository).
+  many training steps (`scripts/flow_checks.py` in `gabeschulman-nyu/mixed-outcome-transport`).
 
 ## Reproducing
 

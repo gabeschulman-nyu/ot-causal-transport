@@ -39,3 +39,17 @@ def test_placebo_cells_use_control_states_only():
     used = set(d.state[np.concatenate([c0, c1, t0, t1])])
     assert used == {"tx", "fl", "ga", "al"} and not set(d.state[c0]) & set(d.state[t0])
     assert (d.period[c1] == 1).all() and (d.period[t0] == 0).all()
+
+
+def test_fetch_keeps_only_files_that_match_their_checksum(tmp_path, monkeypatch):
+    import hashlib
+
+    from ottransport import data
+
+    pages = iter([b"<html>Request Rejected</html>", b"<html>not archived</html>", b"the real file"])
+    monkeypatch.setattr(data, "_download", lambda url, path: path.write_bytes(next(pages)))
+    monkeypatch.setattr(data.time, "sleep", lambda s: None)
+    path = tmp_path / "f.zip"
+    path.write_bytes(b"an earlier bad download")
+    assert data._fetch("u", path, hashlib.sha256(b"the real file").hexdigest()).read_bytes() == b"the real file"
+    assert list(tmp_path.iterdir()) == [path]
