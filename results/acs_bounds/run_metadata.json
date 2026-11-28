@@ -25,11 +25,7 @@
  "min_cell": 20,
  "compare": {
   "results/acs_cic/runs.csv.gz": [
-   "0e23868f5a39a286ea2d8c57fdb3809166ff106d",
    "d1f502cfc88514209e89f831d0ee44a8bcedb07b"
-  ],
-  "results/acs_flow_x/runs_cic.csv.gz": [
-   "d879e067f044288e421fd6abe5f1de6a5fb9fa45"
   ]
  }
 }

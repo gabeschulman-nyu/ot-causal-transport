@@ -12,15 +12,7 @@
  "n_draw": 3000,
  "min_cell": 20,
  "eps": 0.01,
- "flow": {
-  "steps": 4000,
-  "groups": 32,
-  "batch": 128,
-  "width": 128,
-  "depth": 3
- },
  "git_commits": [
-  "0e23868f5a39a286ea2d8c57fdb3809166ff106d",
   "1309372be1025e50082935f84f89cc00cc18c669"
  ],
  "method_commits": {
@@ -35,15 +27,11 @@
   ],
   "entropic map within cells": [
    "1309372be1025e50082935f84f89cc00cc18c669"
-  ],
-  "flow given x and group": [
-   "0e23868f5a39a286ea2d8c57fdb3809166ff106d"
   ]
  },
  "devices": {
   "base": "cuda",
-  "entropic": "cuda",
-  "flow": "cuda"
+  "entropic": "cuda"
  },
  "n_runs": 20
 }

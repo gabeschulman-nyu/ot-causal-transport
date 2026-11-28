@@ -1,9 +1,4 @@
-import sys
-from pathlib import Path
-
-import numpy as np
 import pandas as pd
-import pytest
 
 from ottransport.acs import analysis_sample, analysis_sample_all, expansion_group
 from ottransport.data import ACS_STATES
@@ -23,7 +18,6 @@ def test_analysis_sample_keeps_low_education_citizens_in_kept_states():
     assert s.worker.tolist() == [1, 0] and s.period.tolist() == [0, 1]
 
 
-
 def test_sample_of_everyone_zeroes_the_outcomes_of_non_workers():
     d = pd.DataFrame(dict(year=[2013, 2015, 2015, 2015], state=["ny", "tx", "tx", "tx"], AGEP=[30, 40, 50, 60],
                           CIT=1, SCHL=16, PWGTP=1, HICOV=[1, 2, 1, 1], HINS4=[2, 2, 1, 2], WKHP=[40, None, 20, 30],
@@ -31,6 +25,7 @@ def test_sample_of_everyone_zeroes_the_outcomes_of_non_workers():
     s = analysis_sample_all(d)
     assert s.hours.tolist() == [40, 0, 20] and s.weeks.tolist() == [6, 0, 4]  # the worker missing weeks is dropped
     assert s.earnings.tolist() == [2e4, 0, 6e3] and s.insurance.tolist() == [2, 0, 1]
+
 
 def test_placebo_cells_use_control_states_only():
     import numpy as np
@@ -44,15 +39,3 @@ def test_placebo_cells_use_control_states_only():
     used = set(d.state[np.concatenate([c0, c1, t0, t1])])
     assert used == {"tx", "fl", "ga", "al"} and not set(d.state[c0]) & set(d.state[t0])
     assert (d.period[c1] == 1).all() and (d.period[t0] == 0).all()
-
-
-def test_flow_prediction_pushes_the_target_rows(monkeypatch):
-    pytest.importorskip("torch")
-    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-    import acs_cic
-
-    monkeypatch.setattr(acs_cic, "transport_rows", lambda fit, y, ctx: y)
-    Y, q = np.arange(40.0).reshape(20, 2), np.array([17, 3, 11, 5])
-    out = acs_cic.predict("flow given x and group", Y, np.ones(20), np.zeros(20, int), np.zeros(20, int), None, q,
-                          None, 0, None)
-    np.testing.assert_array_equal(out, Y[q])

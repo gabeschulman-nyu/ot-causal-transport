@@ -5,7 +5,7 @@ import pytest
 from ottransport.cic import Ctx
 
 torch = pytest.importorskip("torch")
-from ottransport.flow import cfm, fit_flow_x, transport_rows  # noqa: E402
+from ottransport.flow import cfm  # noqa: E402
 
 
 def groups_task(scale_by_group=False, n_groups=16, n=300, seed=0):
@@ -48,12 +48,3 @@ def test_line_context_recovers_a_map_that_varies_across_groups():
     e_set = err(cfm(mk(["one"]), set_size=64, **kw), truth)
     e_none = err(cfm(mk(["one"]), **kw), truth)
     assert e_mean < 0.35 and e_set < 0.45 and e_none > 1.3 * max(e_mean, e_set)
-
-
-def test_fit_flow_x_runs_and_keeps_shapes():
-    rng = np.random.default_rng(0)
-    x0, x1 = rng.normal(size=(300, 3)), rng.normal(size=(300, 3))
-    y0, y1 = rng.normal(size=(300, 2)) + x0[:, :2], rng.normal(size=(300, 2)) + x1[:, :2] + 1
-    b0, b1 = (x0[:, 0] > 0).astype(int), (x1[:, 0] > 0).astype(int)
-    fit, diag = fit_flow_x(y0, x0, b0, y1, x1, b1, steps=20, groups=2, batch=32, width=16, depth=1, eval_every=10)
-    assert transport_rows(fit, y0[:7], x0[:7]).shape == (7, 2) and diag["n_blocks"] == 2

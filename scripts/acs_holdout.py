@@ -24,11 +24,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from acs_cic import (DEVICE, EPS, FEATURES, FLOW, METHODS, MIN_CELL, N_CELLS, N_DRAW, PARTS, YCOLS, predict, sample,
-                     scores, with_previous)
+from acs_cic import (DEVICE, EPS, METHODS, MIN_CELL, N_CELLS, N_DRAW, PARTS, YCOLS, predict, sample, scores,
+                     with_previous)
 
 from ottransport.acs import summaries
-from ottransport.flow import fit_flow
 from ottransport.runlog import git_commit
 
 KINDS, SPLITS, HOLD, SEED = ("rows", "states"), 10, 0.2, 20_000
@@ -59,13 +58,6 @@ def run_task(task_id, part):
     sd = Y[ix[0, 0, False]].std(0)
     Ys = Y / sd
     t = time.time()
-    flow, flow_sec = None, np.nan
-    if "flow given x and group" in PARTS[part]:
-        ctx = np.column_stack([np.vstack([FEATURES, FEATURES]), np.repeat([0, 1], N_CELLS)])
-        y0, y1 = np.r_[ix[0, 0, False], ix[1, 0, False]], np.r_[ix[0, 1, False], ix[1, 1, False]]
-        flow, _ = fit_flow(Ys[y0], cell[y0] + N_CELLS * grp[y0], Ys[y1], cell[y1] + N_CELLS * grp[y1], ctx,
-                           w0=w[y0], w1=w[y1], seed=seed, device=DEVICE, **FLOW)
-        flow_sec = time.time() - t
     rows = []
     for g, group in enumerate(GROUPS):
         src, tgt0, tgt1 = (ix[g, 0, False], ix[g, 1, False]), ix[g, 0, True], ix[g, 1, True]
@@ -75,15 +67,13 @@ def run_task(task_id, part):
         for method in PARTS[part]:
             mrng = np.random.default_rng([seed, g, METHODS.index(method)])
             t1 = time.time()
-            cf = predict(method, Ys, w, cell, coarse, src, tgt0, flow, g, mrng)
+            cf = predict(method, Ys, w, cell, coarse, src, tgt0, mrng)
             row = dict(kind=kind, rep=rep, group=group, method=method, sec=time.time() - t1,
                        n_held=len(tgt0) + len(tgt1), **scores(cf, rw, tgt0, tgt1, Ys, w, coarse, mrng))
             row.update({f"error_{k}": obs[k] - v for k, v in summaries(cf * sd, rw, YCOLS).items()})
-            if method.startswith("flow"):
-                row.update(flow_sec=flow_sec)
             rows.append(row)
     rows = pd.DataFrame(rows)
-    print(f"{kind} {rep} {part}: {time.time() - t:.0f}s (flow fit {flow_sec:.0f}s); "
+    print(f"{kind} {rep} {part}: {time.time() - t:.0f}s; "
           + ", ".join(f"{m} {v:.0f}s" for m, v in rows.groupby("method", sort=False).sec.sum().items()), flush=True)
     return rows
 
@@ -132,7 +122,7 @@ def main():
     run_task(args.task_id, args.part).to_csv(args.out / f"rows_{tag}.csv", index=False)
     (args.out / f"run_metadata_{tag}.json").write_text(json.dumps(dict(
         git_commit=git_commit(), run=RUNS[args.task_id], part=args.part, device=DEVICE, kinds=KINDS, splits=SPLITS,
-        hold=HOLD, years=(2013, 2015), n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS, flow=FLOW), indent=1))
+        hold=HOLD, years=(2013, 2015), n_draw=N_DRAW, min_cell=MIN_CELL, eps=EPS), indent=1))
 
 
 if __name__ == "__main__":
