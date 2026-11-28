@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run one Python script under Slurm, as a single job or an array. The token {task} in the arguments is
 # replaced by the array index. Partition, account and resources go on the sbatch command line, so the same
-# file runs on Cloudburst and BigPurple. Examples are in docs/cluster.md.
+# file runs on any Slurm cluster. Examples are in docs/cluster.md.
 #
 #   sbatch -p <partition> --array=0-179 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims \
 #       --task-id {task}

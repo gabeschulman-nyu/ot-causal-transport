@@ -18,10 +18,14 @@ Requires [uv](https://docs.astral.sh/uv/). Python and all package versions are p
 
 ```bash
 make setup        # uv sync --frozen with CPU PyTorch
-make test         # a couple of minutes
-make smoke        # the estimators on synthetic groups, a few minutes
+make test         # about 1.5 minutes
+make smoke        # the estimators on synthetic groups, about 3 minutes
 make notebook     # the start-here notebook: Card and Krueger plus one simulation
+make data         # optional: every data file at once (about 1.6 GB); scripts otherwise download on first use
 ```
+
+Each results folder records the commit it was run from, and `docs/cluster.md` gives the command behind it and how to
+check a rerun against the committed rows (`scripts/check_reproduction.py`).
 
 ## Estimators
 

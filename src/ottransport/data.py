@@ -5,6 +5,7 @@ import hashlib
 import io
 import os
 import shutil
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -36,15 +37,39 @@ def _download(url: str, path: Path) -> None:
         shutil.copyfileobj(r, f)
 
 
+# Fallback when a source rejects a download: the Internet Archive's copy, accepted only if its checksum matches.
+WAYBACK = "https://web.archive.org/web/2019id_/{url}"
+
+
+def _fetch(url: str, path: Path, sha256: str, tries: int = 3) -> Path:
+    """Return path once it holds the file with the pinned checksum, downloading it if needed from url or its
+    Internet Archive copy. A download that fails the checksum (for example an error page from a server that is
+    rate-limiting) is retried, and never kept."""
+    if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == sha256:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part, errors = path.with_name(path.name + ".part"), []
+    for attempt in range(tries):
+        for source in (url, WAYBACK.format(url=url)):
+            try:
+                _download(source, part)
+            except OSError as e:
+                errors.append(f"{source}: {e}")
+                continue
+            if (digest := hashlib.sha256(part.read_bytes()).hexdigest()) == sha256:
+                part.rename(path)
+                return path
+            errors.append(f"{source}: checksum {digest}")
+        if attempt < tries - 1:
+            time.sleep(30 * (attempt + 1))
+    part.unlink(missing_ok=True)
+    raise ValueError(f"No copy of {url} matched checksum {sha256}; wait a few minutes and rerun (verified files are "
+                     "kept). Attempts:\n" + "\n".join(errors))
+
+
 def fetch_card_krueger(path: Path | None = None) -> Path:
     """Download njmin.zip if missing and verify its checksum."""
-    path = Path(path) if path else DATA_DIR / "card_krueger" / "njmin.zip"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        _download(CK_URL, path)
-    if (digest := hashlib.sha256(path.read_bytes()).hexdigest()) != CK_SHA256:
-        raise ValueError(f"Checksum mismatch for {path}: {digest} != {CK_SHA256}")
-    return path
+    return _fetch(CK_URL, Path(path) if path else DATA_DIR / "card_krueger" / "njmin.zip", CK_SHA256)
 
 
 def load_card_krueger(path: Path | None = None, complete: bool = True) -> pd.DataFrame:
@@ -64,7 +89,8 @@ def load_card_krueger(path: Path | None = None, complete: bool = True) -> pd.Dat
 
 
 # American Community Survey 1-year Public Use Microdata Sample, person records, one zip per state and year, from the
-# Census Bureau (public-use data; no license restrictions). Checksums pinned for 2011, 2013 and 2015, every state and DC.
+# Census Bureau (public-use data; no license restrictions). Checksums pinned for 2011, 2013 and 2015, every state and
+# DC.
 ACS_URL = "https://www2.census.gov/programs-surveys/acs/data/pums/{year}/1-Year/csv_p{state}.zip"
 ACS_SHA256 = {line.split()[1]: line.split()[0]
               for line in (Path(__file__).with_name("acs_pums_sha256.txt")).read_text().splitlines() if line}
@@ -82,14 +108,7 @@ def fetch_acs_pums(year: int, state: str, directory: Path | None = None) -> Path
     if key not in ACS_SHA256:
         raise KeyError(f"No pinned checksum for {key}; add it to acs_pums_sha256.txt after checking the file.")
     path = (Path(directory) if directory else DATA_DIR / "acs_pums") / key
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_suffix(".part")
-        _download(ACS_URL.format(year=year, state=state), part)
-        part.rename(path)
-    if (digest := hashlib.sha256(path.read_bytes()).hexdigest()) != ACS_SHA256[key]:
-        raise ValueError(f"Checksum mismatch for {path}: {digest} != {ACS_SHA256[key]}")
-    return path
+    return _fetch(ACS_URL.format(year=year, state=state), path, ACS_SHA256[key])
 
 
 def load_acs(years=(2013, 2015), states=None, columns=ACS_COLUMNS, min_age: int = 19, max_age: int = 64):

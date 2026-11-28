@@ -1,78 +1,170 @@
-# Running and reproducing on Cloudburst (or BigPurple)
+# Running and reproducing on a cluster
 
-Development happens on BigPurple. Cloudburst is the reproducibility target, since every teammate can reach it.
-Everything runs on CPUs, and on a laptop; the cluster parallelizes the simulation grids. The ACS run uses GPUs
-for the entropic map (Sinkhorn on 3,000 points takes about 5 s on a V100 and about 60 s on 16 CPUs).
+Everything runs on a laptop CPU. A Slurm cluster parallelizes the simulation grids and the ACS resamples, and a GPU
+speeds up the entropic map and the flows (Sinkhorn on 3,000 points takes about 5 s on a V100 and about 60 s on 16
+CPUs). Nothing in the code depends on a particular cluster: partitions, accounts and resources go on the `sbatch`
+command line.
 
 ## Setup on a login node
 
 ```bash
 git clone https://github.com/gabeschulman-nyu/ot-causal-transport && cd ot-causal-transport
-curl -LsSf https://astral.sh/uv/install.sh | sh      # if uv is not installed
-uv sync --frozen --extra neural                      # pinned environment, with CPU PyTorch for the neural maps
-make test                                            # about a minute
-export OT_DATA_DIR=/path/to/shared/data              # optional: keep the data outside the repo
+curl -LsSf https://astral.sh/uv/install.sh | sh      # if uv is not installed (puts it in ~/.local/bin)
+export UV_CACHE_DIR=$SCRATCH/.uv_cache                # if home has a small file quota (PyTorch is ~20k files)
+make setup                                           # pinned environment, CPU PyTorch
+export OT_DATA_DIR=$SCRATCH/ot_data                  # optional: keep the data outside the repo
+make data                                            # all data files, checksummed (about 1.6 GB)
+make test                                            # about 1.5 minutes
 ```
+
+`make data` matters on clusters whose compute nodes have no internet access; elsewhere each script downloads what
+it needs on first use. Set `OT_DATA_DIR` in the shell that submits jobs, since `sbatch` passes the environment on.
 
 ## Submitting jobs
 
 One template, `slurm/run.sbatch`, runs any script in the repo. The token `{task}` in its arguments is replaced by
-the array index. Partition and account go on the command line (or in `SBATCH_PARTITION` and `SBATCH_ACCOUNT`), so
-the same file works on both clusters. Logs go to `slurm/`, and every run writes its git commit to
-`run_metadata*.json`.
+the array index. Partition and account go on the command line or in `SBATCH_PARTITION` and `SBATCH_ACCOUNT`. Submit
+from the repo root: logs go to `slurm/`, and every run writes its git commit to `run_metadata*.json`.
 
 ```bash
-export SBATCH_PARTITION=<partition>
+export SBATCH_PARTITION=<partition> SBATCH_ACCOUNT=<account>
 sbatch --array=0-179 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}
 ```
 
 For a GPU job, set `TORCH_BUILD=gpu` and request a GPU. The job then runs with the `gpu` extra (CUDA 12.6 PyTorch,
-which covers V100, A100 and L40S) in its own environment, `.venv-gpu`, so CPU and GPU jobs can share a checkout.
-Build that environment once before an array starts, since array tasks that build it at the same time collide:
-`UV_PROJECT_ENVIRONMENT=.venv-gpu uv sync --frozen --extra gpu`.
+which covers V100, A100, L40S and H100) in its own environment, `.venv-gpu`, so CPU and GPU jobs can share a
+checkout. Build that environment once before an array starts, since array tasks that build it at the same time
+collide: `UV_PROJECT_ENVIRONMENT=.venv-gpu uv sync --frozen --extra gpu`.
 
 ```bash
-TORCH_BUILD=gpu sbatch -p <gpu partitions> --gres=gpu:1 --array=0-219 slurm/run.sbatch scripts/acs_cic.py \
+TORCH_BUILD=gpu sbatch -p <gpu partition> --gres=gpu:1 --array=0-219 slurm/run.sbatch scripts/acs_cic.py \
     --part entropic --out results/acs_cic --task-id {task}
 ```
 
-Before results from a commit are reported, run the reproducibility check on Cloudburst. It runs the tests and the
-smoke run (log in `slurm/ot-smoke-<job>.out`).
+## Checking a commit
+
+`make cluster-check` submits the tests and the smoke run as one job (`slurm/smoke.sbatch`, log in
+`slurm/ot-smoke-<job>.out`). GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
+
+To check a result, rerun one task into a scratch folder and compare its rows with the committed table.
+`scripts/check_reproduction.py` matches rows on their labels and compares every number except run times:
 
 ```bash
-git pull && make cluster-check
+sbatch slurm/run.sbatch scripts/torous_sims.py --task-id 0 --out $SCRATCH/check
+uv run python scripts/check_reproduction.py $SCRATCH/check/rows_000.csv results/torous_sims/results.csv.gz
 ```
 
-GitHub Actions runs the same steps on every push (`.github/workflows/ci.yml`).
+Exact OT, DiD and the bounds reproduce to rounding on any machine. Neural fits (the Monge-gap map, the flows) are
+seeded and reproduce on the same kind of device, but differ between CPU and GPU or between GPU models.
 
 ## Reproducing each result folder
 
-Each folder in `results/` was produced by the commands below, at the commit recorded in its metadata. The
-commands for earlier studies are in this file in `gabeschulman-nyu/ot-causal-transport-archive`, at the tags `archive/early-studies` and
-`archive/six-datasets`. Array
-jobs are followed by an aggregate step and a plot step, both of which run in under a minute on a login node.
+Each folder in `results/` was produced by the commands below, at the commit recorded in its metadata. Array jobs are
+followed by an aggregate step and a plot step, both of which run in under a minute. Times are per array task.
 
-| Folder | Study | Submit | Time per element |
-| --- | --- | --- | --- |
-| `torous_sims` | the simulations of Torous et al. with the entropic and Monge-gap maps | `sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=08:00:00 slurm/run.sbatch scripts/torous_sims.py --out results/torous_sims --task-id {task}` | 1 minute to 7 hours (median 28 minutes); the entropic fits at d >= 10 and the Monge-gap fit take most of it |
-| `card_krueger` | Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps | `sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py --out results/card_krueger --reps 10000 --neural` | 3 hours 13 minutes |
-| `acs_design` | ACS Medicaid expansion: sample sizes, difference-in-differences first stage, worker outcomes | `uv run python scripts/acs_design.py --out results/acs_design` (login node) | about 1 minute |
-| `condot_sims` | Conditional changes-in-changes on a simulation with six covariate cells: OT maps and the OT conditional flow, with and without x, OT or random pairs, and one joint model in (x, group) (2 designs x 2 sizes x 10 seeds) | `sbatch --array=0-39 --cpus-per-task=8 --mem=32G --time=2-00:00:00 slurm/run.sbatch scripts/condot_sims.py --out results/condot_sims --task-id {task}`, then `uv run python scripts/condot_sims.py --aggregate --out results/condot_sims` | 5 to 6 hours per n = 1500 task on a fast node; several n = 6000 tasks passed 8 hours on slow CPU nodes and were rerun on `cpu_medium` |
-| `condot_rotated` | Conditional changes-in-changes on Gaussian cells where the map turns the control covariance axes, so random pairing converges to the wrong map; same methods as `condot_sims` plus the population limit of random pairing (2 sizes x 10 seeds) | `sbatch --array=0-19 --cpus-per-task=8 --mem=32G --time=2-00:00:00 slurm/run.sbatch scripts/condot_rotated.py --out results/condot_rotated --task-id {task}`, then `uv run python scripts/condot_rotated.py --aggregate --out results/condot_rotated` | 1 to 4.5 hours per task on `cpu_medium` |
-| `acs_cic` | ACS Medicaid expansion: conditional changes-in-changes on workers' (hours, log wage) in 48 sex x age x education x race and ethnicity cells, ATT and ATC; DiD given x, OT map without x, OT and entropic maps within cells, each on every row; 2013 to 2015 (10 full-sample runs, 100 state resamples, 50 placebo splits) and a 2011 to 2013 placebo (10 full-sample runs, 50 state resamples). Two arrays on the same samples: `--part base` (DiD, both exact OT maps) and `--part entropic`; `--aggregate` keeps earlier rows of the parts not rerun | `TORCH_BUILD=gpu OT_DATA_DIR=<data> sbatch -p <gpu partitions> --gres=gpu:1 --array=0-219 --cpus-per-task=6 --mem=32G --time=03:00:00 slurm/run.sbatch scripts/acs_cic.py --part <base or entropic> --out results/acs_cic --task-id {task}`, then `uv run python scripts/acs_cic.py --aggregate --out results/acs_cic` | base about 4 min and entropic about 5 min per task on one GPU (V100, A100 or L40S) |
-| `acs_holdout` | ACS held-out evaluation: each group's map (control or treated, 2013 to 2015) learned on the rows not held out and scored on held-out second-year rows; 10 splits holding out 20% of rows and 10 holding out 20% of each group's states; the methods of `acs_cic`. Two arrays, `--part base` and `--part entropic`, as in `acs_cic` | `TORCH_BUILD=gpu OT_DATA_DIR=<data> sbatch -p <gpu partitions> --gres=gpu:1 --array=0-19 --cpus-per-task=6 --mem=32G --time=03:00:00 slurm/run.sbatch scripts/acs_holdout.py --part <base or entropic> --out results/acs_holdout --task-id {task}`, then `uv run python scripts/acs_holdout.py --aggregate --out results/acs_holdout` | base about 4 min and entropic about 5 min per task on one GPU |
-| `acs_bounds` | ACS: Athey and Imbens bounds on the hours effects (mean hours, share at 35+) under the discrete changes-in-changes model, and the point under conditional independence, in the cells and on the samples of `acs_cic` (one full-sample run, state resamples, placebo splits, 2011 to 2013); `within_bounds.csv` checks each method's estimates in `acs_cic` against the bounds of the same run | `OT_DATA_DIR=<data> sbatch -p <cpu partition> --cpus-per-task=4 --mem=32G --time=01:00:00 slurm/run.sbatch scripts/acs_bounds.py --out results/acs_bounds` | about 2 min on one CPU node |
-| `acs_mixed` | ACS, everyone in the sample, working or not: four mixed outcomes (hours, earnings, weeks worked, insurance type) transported by the OT conditional flow on coded outcomes with a classifier decoder (`ottransport.mixed`), against exact OT maps and no change, in five accuracy designs and the 2013 to 2015 effect design; `docs/mixed_outcomes.md` | `TORCH_BUILD=gpu OT_DATA_DIR=<data> sbatch -p <gpu partitions> --gres=gpu:1 --array=0-69 --cpus-per-task=6 --mem=48G --time=02:00:00 slurm/run.sbatch scripts/acs_mixed.py --out results/acs_mixed --task-id {task}`, then `uv run python scripts/acs_mixed.py --aggregate --out results/acs_mixed` | 6 to 30 min per task on one GPU (run 30258980), mostly the two exact OT maps on CPU; flow fit median 2.7 min, at most 11 |
-| `gp_runs.csv.gz` | GP-smoothed OT and paired GP against exact and entropic OT (simulations, Card and Krueger) | `sbatch --array=0-12 --time=06:00:00 slurm/run.sbatch scripts/gp_runs.py --out results/gp_runs --task-id {task}`, then `uv run python scripts/gp_runs.py --aggregate --out results/gp_runs` and `uv run python scripts/plot_gp_results.py` | under 10 minutes per task |
-
-Aggregate the simulations on a login node (under a minute):
+**`torous_sims`**: the simulations of Torous et al. with the entropic and Monge-gap maps; 1 minute to 7 hours per
+task (median 28 minutes), mostly the entropic fits at d >= 10 and the Monge-gap fit.
 
 ```bash
-uv run python scripts/torous_sims.py --out results/torous_sims --aggregate
+sbatch --array=0-179 --cpus-per-task=4 --mem=16G --time=08:00:00 slurm/run.sbatch scripts/torous_sims.py \
+    --out results/torous_sims --task-id {task}
+uv run python scripts/torous_sims.py --aggregate --out results/torous_sims
 ```
 
-Draw the summary figure from both folders (seconds):
+**`card_krueger`**: Card and Krueger, Torous et al.'s Table 2 with the entropic and Monge-gap maps; about 3 hours.
 
 ```bash
-uv run python scripts/summary_figure.py
+sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card_krueger.py \
+    --out results/card_krueger --reps 10000 --neural
+uv run python scripts/summary_figure.py      # results/summary_figure.png, from torous_sims and card_krueger
 ```
+
+**`gp_runs.csv.gz`**: GP-smoothed OT and paired GP against exact and entropic OT (simulations, Card and Krueger);
+under 10 minutes per task. Reads `results/card_krueger`.
+
+```bash
+sbatch --array=0-12 --time=06:00:00 slurm/run.sbatch scripts/gp_runs.py --out results/gp_runs --task-id {task}
+uv run python scripts/gp_runs.py --aggregate --out results/gp_runs
+uv run python scripts/plot_gp_results.py
+```
+
+**`condot_sims`**: conditional changes-in-changes on a simulation with six covariate cells: OT maps and the OT
+conditional flow, with and without x, OT or random pairs, and one joint model in (x, group) (2 designs x 2 sizes x
+10 seeds); 5 to 6 hours per n = 1,500 task, longer at n = 6,000 on slow nodes.
+
+```bash
+sbatch --array=0-39 --cpus-per-task=8 --mem=32G --time=2-00:00:00 slurm/run.sbatch scripts/condot_sims.py \
+    --out results/condot_sims --task-id {task}
+uv run python scripts/condot_sims.py --aggregate --out results/condot_sims
+```
+
+**`condot_rotated`**: Gaussian cells where the map turns the control covariance axes, so random pairing converges
+to the wrong map; the methods of `condot_sims` plus the population limit of random pairing (2 sizes x 10 seeds); 1
+to 4.5 hours per task.
+
+```bash
+sbatch --array=0-19 --cpus-per-task=8 --mem=32G --time=2-00:00:00 slurm/run.sbatch scripts/condot_rotated.py \
+    --out results/condot_rotated --task-id {task}
+uv run python scripts/condot_rotated.py --aggregate --out results/condot_rotated
+```
+
+**`acs_design`**: ACS Medicaid expansion: sample sizes, the difference-in-differences first stage and the worker
+outcomes; about a minute.
+
+```bash
+sbatch --mem=32G slurm/run.sbatch scripts/acs_design.py --out results/acs_design
+```
+
+**`acs_cic`**: conditional changes-in-changes on workers' (hours, log wage) in 48 sex x age x education x race and
+ethnicity cells, ATT and ATC; DiD given x, the OT map without x, and the OT and entropic maps within cells; 2013 to
+2015 (10 full-sample runs, 100 state resamples, 50 placebo splits) and a 2011 to 2013 placebo (10 full-sample runs,
+50 state resamples). Two arrays on the same samples, `--part base` (DiD and both exact OT maps) and
+`--part entropic`; `--aggregate` keeps earlier rows of a part not rerun. About 4 to 5 minutes per task on one GPU.
+
+```bash
+for part in base entropic; do
+  TORCH_BUILD=gpu sbatch -p <gpu partition> --gres=gpu:1 --array=0-219 --cpus-per-task=6 --mem=32G \
+      --time=03:00:00 slurm/run.sbatch scripts/acs_cic.py --part $part --out results/acs_cic --task-id {task}
+done
+uv run python scripts/acs_cic.py --aggregate --out results/acs_cic
+```
+
+**`acs_holdout`**: each group's 2013 to 2015 map learned on the rows not held out and scored on held-out
+second-year rows; 10 splits holding out 20% of rows and 10 holding out 20% of each group's states; the methods and
+parts of `acs_cic`. About 4 to 5 minutes per task on one GPU.
+
+```bash
+for part in base entropic; do
+  TORCH_BUILD=gpu sbatch -p <gpu partition> --gres=gpu:1 --array=0-19 --cpus-per-task=6 --mem=32G \
+      --time=03:00:00 slurm/run.sbatch scripts/acs_holdout.py --part $part --out results/acs_holdout --task-id {task}
+done
+uv run python scripts/acs_holdout.py --aggregate --out results/acs_holdout
+```
+
+**`acs_bounds`**: Athey and Imbens bounds on the hours effects (mean hours, share at 35 or more) under the discrete
+changes-in-changes model, in the cells and on the samples of `acs_cic`; `within_bounds.csv` checks each method's
+estimates in `results/acs_cic` against them. About 2 minutes on one CPU.
+
+```bash
+sbatch --cpus-per-task=4 --mem=32G --time=01:00:00 slurm/run.sbatch scripts/acs_bounds.py --out results/acs_bounds
+```
+
+**`acs_mixed`**: everyone in the sample, working or not: four mixed outcomes (hours, earnings, weeks worked,
+insurance type) transported by the OT conditional flow on coded outcomes with a classifier decoder, against exact OT
+maps and no change, in five accuracy designs and the 2013 to 2015 effect design (`docs/mixed_outcomes.md`). 6 to 30
+minutes per task on one GPU, mostly the two exact OT maps on CPU.
+
+```bash
+TORCH_BUILD=gpu sbatch -p <gpu partition> --gres=gpu:1 --array=0-69 --cpus-per-task=6 --mem=48G --time=02:00:00 \
+    slurm/run.sbatch scripts/acs_mixed.py --out results/acs_mixed --task-id {task}
+uv run python scripts/acs_mixed.py --aggregate --out results/acs_mixed
+uv run python scripts/plot_mixed.py --out results/acs_mixed
+```
+
+## NYU clusters
+
+- Torch (`login.torch.hpc.nyu.edu`, on the NYU VPN; sign-in through a Microsoft device code): jobs need a project
+  account, `--account=torch_pr_...`, which a PI registers at https://projects.hpc.nyu.edu. Home allows 30,000 files,
+  so put the uv cache on `$SCRATCH` as above. Login nodes have internet access.
+- BigPurple (NYU Langone), where the committed results were run: GPU partitions `gpu4_short`, `a100_short` and
+  `gl40s_short`; CPU partitions `cpu_short` and `cpu_medium`.
