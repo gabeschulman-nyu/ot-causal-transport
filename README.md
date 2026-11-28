@@ -25,7 +25,8 @@ make data         # optional: every data file at once (about 1.6 GB); scripts ot
 ```
 
 Each results folder records the commit it was run from, and `docs/cluster.md` gives the command behind it and how to
-check a rerun against the committed rows (`scripts/check_reproduction.py`).
+check a rerun against the committed rows (`scripts/check_reproduction.py`). Its last section gives the steps on the
+course cluster, NYU Cloudburst.
 
 ## Estimators
 

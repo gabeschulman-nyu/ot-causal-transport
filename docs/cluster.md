@@ -166,6 +166,36 @@ uv run python scripts/plot_mixed.py --out results/acs_mixed
 
 ## NYU clusters
 
+### Cloudburst (the course cluster)
+
+Cloudburst has no SSH login; everything goes through Open OnDemand.
+
+1. On the NYU VPN, open https://ood.burst.hpc.nyu.edu and sign in with your NetID.
+2. Interactive Apps, Jupyter Notebook: Slurm account `csci_ga_3033_148-2026fa`, a CPU partition such as `n2c48m24`,
+   0 GPUs, 1 or 2 hours. Launch, then Connect to Jupyter. A session holding a GPU is shut down after about 20
+   minutes without GPU use, so keep GPU work in batch jobs.
+3. New, Terminal. The repository is private, so either clone it with a GitHub token as the password, or upload a
+   bundle made on your own machine (`git bundle create ot.bundle main`) with the Upload button and clone from it:
+
+```bash
+cd /scratch/$USER && git clone https://github.com/gabeschulman-nyu/ot-causal-transport && cd ot-causal-transport
+curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=$HOME/.local/bin:$PATH
+export UV_CACHE_DIR=/scratch/$USER/.uv_cache OT_DATA_DIR=/scratch/$USER/ot_data
+export SBATCH_ACCOUNT=csci_ga_3033_148-2026fa
+make setup && make test && make smoke && make data
+sbatch -p n2c48m24 slurm/smoke.sbatch                  # make cluster-check, as a batch job
+```
+
+GPU jobs use the partition `c12m85-a100-1` (12 CPUs, 85 GB, one A100), for example
+`TORCH_BUILD=gpu sbatch -p c12m85-a100-1 --gres=gpu:1 slurm/run.sbatch scripts/acs_mixed.py --task-id 0 --out
+$SCRATCH/check`. Compute nodes have internet access. Each student has 300 GPU hours; delete sessions under My
+Interactive Sessions when done.
+
+On 2026-11-28, at commit 89884b5, `make setup` took 4 minutes, the 40 tests 3.5 minutes, `make smoke` gave the same
+numbers as on a laptop, the start-here notebook ran, and `make cluster-check` passed as a batch job on `n2c48m24`.
+
+### Other NYU clusters
+
 - Torch (`login.torch.hpc.nyu.edu`, on the NYU VPN; sign-in through a Microsoft device code): jobs need a project
   account, `--account=torch_pr_...`, which a PI registers at https://projects.hpc.nyu.edu. Home allows 30,000 files,
   so put the uv cache on `$SCRATCH` as above. Login nodes have internet access.
