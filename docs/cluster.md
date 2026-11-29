@@ -58,7 +58,9 @@ On a Mac rerun of results made on BigPurple's Linux nodes, DiD, changes-in-chang
 entropic map, the GP methods, the ACS design tables and a simulation task with the Monge-gap map all matched to
 1e-10 or better. Exact OT maps on tied outcomes (within the ACS cells, and Card and Krueger's employee counts) can
 pick a different optimal plan on another CPU, which moved a few statistics in the third decimal (for example the
-held-out mean-hours error 0.298 against 0.297). The GPU runs (entropic map on the ACS, the flows) were not rerun.
+held-out mean-hours error 0.298 against 0.297). On a Cloudburst A100, one task each of `acs_cic` and `acs_holdout`
+(entropic part) and `acs_mixed` reproduced the BigPurple GPU rows exactly, the mixed-outcome flow and its decoder
+included; only the exact OT maps within cells differed, as above.
 
 ## Reproducing each result folder
 
@@ -192,7 +194,9 @@ $SCRATCH/check`. Compute nodes have internet access. Each student has 300 GPU ho
 Interactive Sessions when done.
 
 On 2026-11-28, at commit 89884b5, `make setup` took 4 minutes, the 40 tests 3.5 minutes, `make smoke` gave the same
-numbers as on a laptop, the start-here notebook ran, and `make cluster-check` passed as a batch job on `n2c48m24`.
+numbers as on a laptop, the start-here notebook ran, and `make cluster-check` passed as a batch job on `n2c48m24`. A
+batch job on `c12m85-a100-1` then ran `make data` (about 2 minutes), built `.venv-gpu` (about 6 minutes) and reran
+one task of each ACS script in about 50 minutes.
 
 ### Other NYU clusters
 

@@ -1,9 +1,9 @@
 """Compare a fresh run with committed results, row by row.
 
 Rows are matched on their label columns (every column that is not floating point, plus any named with --keys), and
-every other floating-point column except run times is compared. Committed rows with no fresh counterpart are ignored,
-so one task of an array can be checked against the full committed table. Exits 1 if a fresh row has no committed
-match or a value differs beyond the tolerance.
+every other floating-point column except run times (`sec` and `*_sec`) is compared. Committed rows with no fresh
+counterpart are ignored, so one task of an array can be checked against the full committed table. Exits 1 if a fresh
+row has no committed match or a value differs beyond the tolerance.
 
     uv run python scripts/check_reproduction.py /tmp/check/rows_base_000.csv results/acs_cic/runs.csv.gz \\
         --rows "method != 'entropic map within cells'"
@@ -17,7 +17,7 @@ import pandas as pd
 
 def compare(fresh, committed, keys=(), rtol=1e-6, atol=1e-8):
     """One row per compared column: rows matched, rows beyond tolerance, largest absolute difference."""
-    shared = [c for c in fresh.columns if c in committed.columns and c != "sec"]
+    shared = [c for c in fresh.columns if c in committed.columns and not (c == "sec" or c.endswith("_sec"))]
     floats = [c for c in shared if pd.api.types.is_float_dtype(fresh[c]) and c not in keys]
     on = [c for c in shared if c not in floats]
     if committed.duplicated(on).any():
