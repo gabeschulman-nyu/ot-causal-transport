@@ -46,6 +46,27 @@ def analysis_sample(d: pd.DataFrame, pre: int = 2013, post: int = 2015) -> pd.Da
     return d.reset_index(drop=True)
 
 
+
+def analysis_sample_all(d: pd.DataFrame, pre: int = 2013, post: int = 2015) -> pd.DataFrame:
+    """The sample of analysis_sample, working or not, with four outcomes over the last 12 months (for mixed.py):
+      hours: usual weekly hours (WKHP), 0 for anyone who did not work;
+      weeks: weeks worked (WKW) as 0 = did not work, 1 = under 14, ..., 6 = 50 to 52;
+      earnings: wage plus self-employment income (WAGP + SEMP, survey-year dollars; can be zero or negative for
+          someone who worked), 0 for anyone who did not work;
+      insurance: 0 uninsured, 1 Medicaid or other means-tested coverage (HINS4), 2 other coverage (HINS4 comes first
+          when a person has several).
+    Adds `group` and `period` (0 or 1). Workers missing weeks or income are dropped."""
+    d = d[d.year.isin([pre, post]) & d.AGEP.between(26, 64) & (d.CIT != 5) & (d.SCHL <= 17)].copy()
+    d["group"] = d.state.map(lambda s: expansion_group(s, post))
+    d = d[d.group != "dropped"]
+    d["period"] = (d.year == post).astype(int)
+    work = d.WKHP.fillna(0) > 0
+    d["hours"] = d.WKHP.fillna(0).astype(float)
+    d["weeks"] = np.where(work, 7.0 - d.WKW, 0.0)
+    d["earnings"] = np.where(work, d.WAGP + d.SEMP, 0.0)
+    d["insurance"] = np.select([d.HICOV == 2, d.HINS4 == 1], [0.0, 1.0], 2.0)
+    return d.dropna(subset=["weeks", "earnings"]).reset_index(drop=True)
+
 def did(d: pd.DataFrame, outcome: str, weight: str = "PWGTP", reps: int = 1000, seed: int = 0):
     """Weighted 2x2 difference in differences of a mean, with a 95% interval from resampling states within group."""
     s = (d.assign(wy=d[outcome] * d[weight]).groupby(["state", "group", "period"])[["wy", weight]].sum()

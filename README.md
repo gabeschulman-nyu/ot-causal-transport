@@ -18,10 +18,15 @@ Requires [uv](https://docs.astral.sh/uv/). Python and all package versions are p
 
 ```bash
 make setup        # uv sync --frozen with CPU PyTorch
-make test         # a couple of minutes
-make smoke        # the estimators on synthetic groups, a few minutes
+make test         # about 1.5 minutes
+make smoke        # the estimators on synthetic groups, about 3 minutes
 make notebook     # the start-here notebook: Card and Krueger plus one simulation
+make data         # optional: every data file at once (about 1.6 GB); scripts otherwise download on first use
 ```
+
+Each results folder records the commit it was run from, and `docs/cluster.md` gives the command behind it and how to
+check a rerun against the committed rows (`scripts/check_reproduction.py`). Its last section gives the steps on the
+course cluster, NYU Cloudburst.
 
 ## Estimators
 
@@ -34,6 +39,11 @@ make notebook     # the start-here notebook: Card and Krueger plus one simulatio
 - Sinkhorn map: the entropic map with the source-self correction (Pooladian, Cuturi and Niles-Weed 2022);
 - Monge-gap map: a neural map fit with the Monge-gap penalty (Uscidda and Cuturi 2023).
 
+`src/ottransport/mixed.py`: changes-in-changes for several outcomes at once, some of them discrete. A fixed coding
+puts ordered levels, amounts and unordered categories on one continuous scale, an OT conditional flow given each
+row's covariates moves the codes, and a classifier decodes them back to valid outcomes. Applied to four outcomes of
+the ACS Medicaid-expansion sample; method and results in `docs/mixed_outcomes.md`.
+
 ## Results
 
 `docs/results.md`. The entropic regularization study uses held-out control periods to select epsilon and compares
@@ -45,20 +55,21 @@ Kang, Many Labs 1, Parse and Tahoe-100M). The Tahoe-100M work continues in `gabe
 ## Layout
 
 ```
-src/ottransport/   cic.py (estimators, W2), monge_gap.py (neural map), data.py (Card and Krueger, ACS)
-scripts/           torous_sims.py, card_krueger.py, demo_synthetic.py
+src/ottransport/   cic.py (estimators, W2), monge_gap.py (neural map), flow.py (OT conditional flow), mixed.py (mixed
+                   outcomes), gp.py (GP-smoothed OT), data.py and acs.py (Card and Krueger, ACS)
+scripts/           torous_sims.py, card_krueger.py, condot_sims.py, acs_*.py, gp_runs.py, demo_synthetic.py
 notebooks/         start_here.ipynb
 slurm/             run.sbatch (any script, single job or array) and smoke.sbatch (reproducibility check)
 results/           one folder per study, each with run_metadata*.json recording the git commit
-docs/              start_here.md, results.md, cluster.md
+docs/              start_here.md, results.md, condot.md, mixed_outcomes.md, cluster.md
 ```
 
 ## Data policy
 
-Open data only. ACS person records come from the Census Bureau's public-use files, pinned by SHA-256 for 2013 and
-2015. The Card and Krueger file is public on David Card's website with no formal license; Gabe approved
-its use on 2026-11-14. It is downloaded on first use and checked by SHA-256. Credentialed data, such as MIMIC through
-PhysioNet, never enter the repo, its results, or the hub. Set `OT_DATA_DIR` to keep the data outside the repo.
+Open data only. ACS person records for 2011, 2013 and 2015 come from the Census Bureau's public-use files, and the
+Card and Krueger file is public on David Card's website. Scripts download them on first use, or `make data`
+downloads all of them (about 1.6 GB); every file is checked against a pinned SHA-256. Set `OT_DATA_DIR` to keep the
+data outside the repo. Credentialed data, such as MIMIC through PhysioNet, never enter the repo or its results.
 
 ## Gaussian processes
 

@@ -77,11 +77,17 @@ How the entropic map differs from the estimator of Torous et al.:
 ```
 src/ottransport/cic.py         Ctx (the data an estimator sees), DiD, CiC per coordinate, OT map, entropic map, W2
 src/ottransport/monge_gap.py   the Monge-gap map
-src/ottransport/data.py        pinned downloads: Card and Krueger, ACS person records (2013, 2015)
+src/ottransport/flow.py        the OT conditional flow (docs/condot.md)
+src/ottransport/mixed.py       the flow on several mixed discrete and continuous outcomes (docs/mixed_outcomes.md)
+src/ottransport/gp.py          GP-smoothed OT
+src/ottransport/data.py        pinned downloads: Card and Krueger, ACS person records
+src/ottransport/acs.py         the ACS Medicaid-expansion design and samples
 scripts/torous_sims.py         the paper's simulations, one Slurm array element per (design, d, run)
 scripts/card_krueger.py        the paper's application, with subsampling intervals
+scripts/condot_sims.py         conditional changes-in-changes simulations (also condot_rotated.py)
+scripts/acs_*.py               the ACS application (design, cic, holdout, bounds, mixed)
 scripts/demo_synthetic.py      a small synthetic check (make smoke)
-notebooks/start_here.ipynb     both, small, in a few minutes on a laptop
+notebooks/start_here.ipynb     the simulations and Card and Krueger, small, in a few minutes on a laptop
 ```
 
 A new estimator is a function of a `Ctx` that returns one predicted Y(1) per treated unit:
@@ -96,44 +102,26 @@ def my_estimator(c: Ctx):
 
 ```bash
 make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
-make test      # a couple of minutes
-make smoke     # the synthetic demo, a few minutes
+make test      # about 1.5 minutes
+make smoke     # the synthetic demo, about 3 minutes
 make notebook  # the start-here notebook
 ```
 
 Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`docs/cluster.md`).
 
-## Open work
+## Results
 
-Each item is sized for one person and one pull request.
+`docs/results.md` summarizes every study, and `docs/cluster.md` gives the command behind each folder in `results/`.
+The ACS application (the 2014 Medicaid expansion in the American Community Survey) has its own design notes in the
+docstrings of `scripts/acs_*.py`; the method for several mixed outcomes is in `docs/mixed_outcomes.md`.
 
-1. Entropic map: `scripts/entropic_study.py` selects eps by cross-validation within the controls, compares the
-   Sinkhorn map with the original entropic and exact maps from n = 300 to 30,000, and compares intervals from
-   subsampling and bootstrapping. The design and commands are in `docs/results.md` and `docs/cluster.md`.
-2. Card and Krueger: add wages, prices and hours as outcomes (standardized, as in the paper's supplement); study the
-   estimators on the discrete employee counts, where Torous et al. only partially identify the counterfactual; and
-   compare the OT coupling with each Pennsylvania store's observed transition and with a regression of wave 2 on
-   wave 1.
-3. Conditional map: `docs/condot.md` sets out conditional changes-in-changes, CondOT (Bunne et al. 2022) and OT
-   conditional flow matching (`ottransport.flow`). `scripts/condot_sims.py` compares them on a simulation with six
-   covariate cells (`results/condot_sims`, summary in `docs/results.md`). Next: the flow on Card and Krueger (chain,
-   ownership and region) and on the ACS.
-4. ACS application: the 2014 Medicaid expansion in the American Community Survey, the Census Bureau's annual survey
-   of US households. `ottransport.data.load_acs` loads person records for 2013 and 2015 in every state (pinned
-   files, about 1 GB in all; a few states load in seconds), and `ottransport.acs` defines the design: expansion
-   status from the Census Bureau's coverage reports, citizens aged 26 to 64 with a high school diploma or less, and
-   workers' weekly hours and log wage income as the outcome for the transport estimators. `scripts/acs_design.py`
-   writes sample sizes and the difference-in-differences first stage (`results/acs_design`), and
-   `scripts/acs_cic.py` runs conditional changes-in-changes on the worker outcomes in 48 covariate cells, with state
-   resamples, a placebo on the control states and a 2011 to 2013 placebo period (`results/acs_cic`, summary in
-   `docs/results.md`). `scripts/acs_holdout.py` scores each method on held-out rows and held-out states. `scripts/acs_flow_x.py` runs the flow
-   given each worker's own covariates on the same samples (`results/acs_flow_x`).
+The entropic study in `scripts/entropic_study.py` selects eps by cross-validation within the controls,
+compares the debiased Sinkhorn map with the original entropic and exact maps from n = 300 to 30,000,
+and compares subsampling and bootstrap intervals. The design and commands are in `docs/results.md`
+and `docs/cluster.md`.
 
 ## Rules
 
 - Open data only. Credentialed data never enter the repo.
-- One branch and one pull request per task. No force pushes; nothing goes to `main` without Gabe.
+- One branch and one pull request per task. No force pushes.
 - Results record their git commit; results from a dirty tree are not reported.
-- Earlier studies are kept in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the git tags `archive/early-studies` and
-  `archive/six-datasets`. The Tahoe-100M work
-  moved to Gabe's repository `gabeschulman-nyu/tahoe-cic-flow`.

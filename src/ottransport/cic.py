@@ -89,17 +89,6 @@ def entropic_map(B, g, eps, Q, device="cpu"):
     return (torch.softmax(logits, dim=1) @ b).cpu().numpy()
 
 
-def entropic_draws(B, g, eps, Q, rng):
-    """One draw per point of Q from the entropic plan's conditional law, P(B_j | x) = softmax_j((g_j - 1/2 |x - B_j|^2)
-    / eps), by the Gumbel-max trick. Unlike the barycentric map, the draws can split an atom of Q."""
-    import torch
-
-    q, b = torch.as_tensor(Q, dtype=torch.float64), torch.as_tensor(B, dtype=torch.float64)
-    logits = (torch.as_tensor(g)[None, :] - 0.5 * torch.cdist(q, b) ** 2) / eps
-    gumbel = torch.as_tensor(rng.gumbel(size=logits.shape))
-    return B[(logits + gumbel).argmax(1).numpy()]
-
-
 def naive(c: Ctx):
     """Reference: the source treated outcomes, ignoring the target."""
     return c.out(c.y(c.St)[c.rng.integers(len(c.St), size=len(c.Tc))])
@@ -145,12 +134,6 @@ def debiased_entropic(c: Ctx, eps: float = 0.1):
     return c.out(mt + centered)
 
 
-def entropic_plan(c: Ctx, eps: float = 0.1):
-    """Draws from the entropic plan between the source arms, given each target control; on residuals given W."""
-    r0, r1, rt, mt = _location(c)
-    return c.out(mt + entropic_draws(r1, entropic_potential(r0, r1, eps), eps, rt, c.rng))
-
-
 def tensorized_cic(c: Ctx):
     """Athey and Imbens (2006) changes-in-changes applied to each outcome coordinate separately:
     k_j(y) = F_{1,j}^{-1}(F_{0,j}(y_j)). Ignores the dependence between coordinates (Torous et al., Sec. 4)."""
@@ -160,6 +143,31 @@ def tensorized_cic(c: Ctx):
         u = np.searchsorted(np.sort(r0[:, j]), rt[:, j], side="right") / len(r0)
         out[:, j] = np.quantile(r1[:, j], np.clip(u, 0, 1), method="inverted_cdf")
     return c.out(mt + out)
+
+
+def discrete_cic_cdfs(p00, p01, p10, tol=1e-12):
+    """Changes-in-changes for an outcome on a grid of values (Athey and Imbens 2006, discrete model).
+
+    p00, p01, p10: weights on the same grid for the source group's first and second years and the target's first
+    year. Returns three CDFs on the grid for the target's second-year outcome without treatment: the lower bound
+    F10(F00^(-1)(F01)), the point identified when U is independent of the group given the outcome (the assumption
+    behind breaking ties with uniform noise), and the upper bound F10(F00^-1(F01)), with F^-1(q) the smallest and
+    F^(-1)(q) the largest support point of F00 at which F00 >= q and F00 <= q (Theorems 4.1 and 4.2 of NBER t0280;
+    4.1 is the bounds result in the Econometrica version). Each CDF puts its mass on the support of p01; target
+    mass above the largest source first-year value goes to the top.
+    """
+    F00, F01, F10 = (np.cumsum(p) / np.sum(p) for p in (p00, p01, p10))
+    s00, s01 = np.flatnonzero(np.asarray(p00) > 0), np.flatnonzero(np.asarray(p01) > 0)
+    F00[s00[-1]:], F01[s01[-1]:] = 1.0, 1.0
+    a, b = F00[s00], F10[s00].copy()
+    b[-1] = 1.0
+    q = F01[s01]
+    upper = b[np.minimum(np.searchsorted(a, q - tol), len(a) - 1)]
+    k = np.searchsorted(a, q + tol, side="right") - 1
+    lower = np.where(k >= 0, b[np.maximum(k, 0)], 0.0)
+    point = np.interp(q, np.r_[0.0, a], np.r_[0.0, b])
+    at = np.searchsorted(s01, np.arange(len(F01)), side="right") - 1  # last support point of p01 at or below
+    return tuple(np.where(at >= 0, f[np.maximum(at, 0)], 0.0) for f in (lower, point, upper))
 
 
 METHODS = {"additive shift": additive, "OT map": ot_map, "entropic map": entropic}
