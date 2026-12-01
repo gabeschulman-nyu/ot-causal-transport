@@ -162,6 +162,27 @@ uv run python scripts/acs_mixed.py --aggregate --out results/acs_mixed
 uv run python scripts/plot_mixed.py --out results/acs_mixed
 ```
 
+## Entropic regularization and intervals
+
+The larger scaling tasks use dense exact OT, whose peak memory grows quadratically. The Sinkhorn fits use a
+kernel of up to 8 GiB and evaluate maps in row blocks. One task fits one design, sample size and seed, or
+computes both interval procedures for one dataset. The commands below use separate arrays for scaling and
+synthetic coverage. Resource requests are starting points.
+
+```bash
+sbatch --array=0-299%12 --cpus-per-task=4 --mem=64G --time=48:00:00 slurm/run.sbatch scripts/entropic_study.py --study scaling --task-id {task}
+sbatch --array=0-199%12 --cpus-per-task=4 --mem=8G --time=08:00:00 slurm/run.sbatch scripts/entropic_study.py --study coverage --task-id {task}
+sbatch --cpus-per-task=4 --mem=8G --time=08:00:00 slurm/run.sbatch scripts/entropic_study.py --study card_krueger --task-id 0
+uv run python scripts/entropic_study.py --study scaling --aggregate
+uv run python scripts/entropic_study.py --study coverage --aggregate
+uv run python scripts/entropic_study.py --study card_krueger --aggregate
+```
+
+Each study writes gzip CSVs, a summary and Git metadata under `results/entropic_study/<study>`. The aggregate
+checks that all tasks come from one clean commit and have the same resampling configuration. For pilot runs,
+set `--out` to a separate location and use `--allow-partial` when aggregating an incomplete array. Set
+`OT_SINKHORN_KERNEL_MIB` to reduce the maximum cached kernel size.
+
 ## NYU clusters
 
 ### Cloudburst (the course cluster)

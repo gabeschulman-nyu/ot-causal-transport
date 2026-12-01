@@ -115,6 +115,11 @@ Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`d
 The ACS application (the 2014 Medicaid expansion in the American Community Survey) has its own design notes in the
 docstrings of `scripts/acs_*.py`; the method for several mixed outcomes is in `docs/mixed_outcomes.md`.
 
+The entropic study in `scripts/entropic_study.py` selects eps by cross-validation within the controls,
+compares the debiased Sinkhorn map with the original entropic and exact maps from n = 300 to 30,000,
+and compares subsampling and bootstrap intervals. The design and commands are in `docs/results.md`
+and `docs/cluster.md`.
+
 ## Rules
 
 - Open data only. Credentialed data never enter the repo.

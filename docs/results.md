@@ -36,6 +36,43 @@ floor"), and unit-level error. Medians of W2 / floor:
 - Values of W2 / floor below 1 are possible: each prediction and its truth share n = 3,000 units, while the floor
   compares two halves.
 
+## Entropic regularization and intervals
+
+`scripts/entropic_study.py` runs a separate experiment with the bivariate, convex and shifted convex designs,
+all in two dimensions. The nonlinear designs fix the coordinate pairs to (0, 1) and (1, 0) so the map is
+nonconstant and stays the same across sample sizes. The scaling grid uses 20 seeds per design and sample size
+(300, 1,000, 3,000, 10,000 and 30,000 observations per cell), in outcome units. Exact OT uses the full empirical
+plan and nearest-neighbor extension. The regularized methods also fit the full samples.
+
+Each control period is split in two. The candidate epsilon is a fraction of total source-control variance, computed
+in the training half. A map fit to one half of each period pushes the held-out pre-period controls forward. Its
+score is the sliced W2 distance to the held-out post-period controls, using the same 64 equally spaced projections
+for every candidate. Each estimator chooses the fraction with the lowest mean score across the two folds and then
+refits on all controls. The true counterfactual enters only the final scores, sliced W2 and paired unit RMSE.
+Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. If none
+of the default candidates balances both folds, the search tries successively larger fractions until one balances.
+The convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
+The validation criterion measures a marginal distribution fit within the controls. Accuracy on the shifted
+treated sample is evaluated separately.
+
+The Sinkhorn map of Pooladian, Cuturi and Niles-Weed (2022, §3) adds x minus the source-to-source entropic map
+at x to the usual cross-period entropic map. Both problems use the same epsilon and cost. The correction
+recovers translations between identical empirical shapes. Performance with different shapes is measured in the
+simulation. [Paper](https://proceedings.mlr.press/v162/pooladian22a.html)
+
+For inference, we compare symmetric centered 95% intervals for the mean treatment effect on each outcome. The
+statistic is the absolute deviation of the resampled estimate from the full estimate. Subsampling draws without
+replacement and multiplies the resulting half-width by the square root of the block-to-sample ratio. The ordinary
+bootstrap draws full-size samples with replacement. Each resample repeats both epsilon selection and map fitting.
+The bivariate and shifted designs use 100 datasets of 300 observations per cell and 199 draws per interval method
+and dataset. The interval tables record how many resamples required a larger fraction. Subsampling uses
+54 observations per cell. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
+Two control periods are resampled separately, and the treated pair stays together. Coverage and width are reported.
+For Card and Krueger, resampling is stratified by state and keeps both waves of each restaurant together. The
+300-store blocks contain 58 Pennsylvania and 242 New Jersey restaurants. The two Pennsylvania waves use the same
+fold in cross-validation, and copies of a bootstrapped restaurant stay within one fold. The application reports
+interval bounds and widths.
+
 ## Card and Krueger
 
 `results/card_krueger` (commit 97b2d1b, as above): effects on full- and part-time employees per store, with 95%

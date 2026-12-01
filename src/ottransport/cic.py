@@ -125,6 +125,15 @@ def entropic(c: Ctx, eps: float = 0.1):
     return c.out(mt + entropic_map(r1, entropic_potential(r0, r1, eps), eps, rt))
 
 
+def debiased_entropic(c: Ctx, eps: float = 0.1):
+    """Sinkhorn map: cross barycenter plus identity minus the source-self barycenter."""
+    from .sinkhorn import SinkhornMap
+
+    r0, r1, rt, mt = _location(c)
+    _, centered = SinkhornMap(r0, r1).fit(eps).maps(rt)
+    return c.out(mt + centered)
+
+
 def tensorized_cic(c: Ctx):
     """Athey and Imbens (2006) changes-in-changes applied to each outcome coordinate separately:
     k_j(y) = F_{1,j}^{-1}(F_{0,j}(y_j)). Ignores the dependence between coordinates (Torous et al., Sec. 4)."""
