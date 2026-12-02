@@ -120,6 +120,9 @@ compares the debiased Sinkhorn map with the original entropic and exact maps fro
 and compares subsampling and bootstrap intervals. The design and commands are in `docs/results.md`
 and `docs/cluster.md`.
 
+The six-panel density comparison in `results/bivariate_poster/bivariate_poster.pdf` uses the same simulated
+sample as the notebook and includes both tuned entropic maps and GP-smoothed OT.
+
 ## Rules
 
 - Open data only. Credentialed data never enter the repo.

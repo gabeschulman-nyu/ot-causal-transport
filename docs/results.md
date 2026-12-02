@@ -90,6 +90,11 @@ The figure illustrates a single seed. The repeated-run comparisons are in the pr
 
 ![Bivariate counterfactual densities](../results/bivariate_poster/bivariate_poster.png)
 
+The selected regularization fractions are 0.01 for the entropic map and 0.03 for the debiased map. In this seed,
+coordinate-wise CiC retains a positive correlation (0.807), while the true counterfactual has correlation -0.795.
+The joint OT maps recover the negative correlation. Their W2 distances are 0.0435 (exact), 0.0400 (entropic),
+0.0327 (debiased) and 0.0335 (GP-smoothed).
+
 The vector PDF is `results/bivariate_poster/bivariate_poster.pdf`. The commands are in `docs/cluster.md`.
 
 ## Card and Krueger

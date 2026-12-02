@@ -13,6 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from matplotlib.ticker import MultipleLocator
 import numpy as np
 import pandas as pd
@@ -107,7 +108,7 @@ def plot(out):
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "pdf.fonttype": 42,
                          "axes.labelcolor": "#303746", "xtick.color": "#596271", "ytick.color": "#596271"})
-    fig, axes = plt.subplots(2, 3, figsize=(11, 7.4), sharex=True, sharey=True, layout="constrained")
+    fig, axes = plt.subplots(2, 3, figsize=(11, 7.7), sharex=True, sharey=True, layout="constrained")
     for i, (ax, method) in enumerate(zip(axes.flat, PANEL_ORDER)):
         contours = ax.contourf(x, y, z[method], levels=levels, cmap=cmap)
         ax.contour(x, y, z[method], levels=levels[1:-1], colors="#513479", linewidths=0.40, alpha=0.55)
@@ -116,7 +117,9 @@ def plot(out):
                        linewidths=1.05)
         row = scores.loc[method]
         metric = f"$W_2$ = {row.w2:.3f}   ·   $r$ = {row.correlation:+.2f}"
-        ax.set_title(f"{method}\n{metric}", color="#202435", fontsize=13, pad=8, linespacing=1.55)
+        ax.set_title(method, color="#202435", fontsize=13, fontweight="semibold", pad=23)
+        ax.text(0.5, 1.015, metric, transform=ax.transAxes, ha="center", va="bottom",
+                color="#596271", fontsize=11)
         ax.set(xlim=(lo, hi), ylim=(lo, hi), aspect="equal")
         ax.xaxis.set_major_locator(MultipleLocator(0.5))
         ax.yaxis.set_major_locator(MultipleLocator(0.5))
@@ -127,9 +130,11 @@ def plot(out):
     fig.supxlabel("Outcome 1", fontsize=13)
     fig.supylabel("Outcome 2", fontsize=13)
     bar = fig.colorbar(contours, ax=axes, shrink=0.8, fraction=0.035, pad=0.025,
-                       ticks=np.linspace(0, peak, 5)[1:])
+                       spacing="proportional", ticks=MultipleLocator(1.0))
     bar.set_label("Probability density", fontsize=11)
     bar.outline.set_visible(False)
+    truth_line = Line2D([], [], color="#a36a0d", linestyle="--", linewidth=1.2, label="True density contour")
+    fig.legend(handles=[truth_line], loc="outside lower center", frameon=False, fontsize=10.5)
     fig.savefig(out / "bivariate_poster.pdf", bbox_inches="tight",
                 metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(out / "bivariate_poster.png", dpi=450, bbox_inches="tight")
