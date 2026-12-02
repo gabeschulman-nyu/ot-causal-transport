@@ -73,6 +73,25 @@ For Card and Krueger, resampling is stratified by state and keeps both waves of 
 fold in cross-validation, and copies of a bootstrapped restaurant stay within one fold. The application reports
 interval bounds and widths.
 
+## Bivariate counterfactual densities
+
+`results/bivariate_poster` shows one realization of the affine simulation from
+`notebooks/start_here.ipynb` (3,000 observations per sample, NumPy seed 0). Coordinate-wise CiC, exact OT,
+entropic OT, debiased entropic OT and GP-smoothed OT all use the same control and treated pre-period samples.
+The regularization fractions are selected separately by two-fold cross-validation on the controls.
+The true counterfactual is used for evaluation.
+
+All six panels use a Gaussian KDE with isotropic kernel covariance $0.04^2 I$, the same grid, axis limits and
+absolute density levels. The dashed gold contour marks the true density at 20% of its peak. Each panel reports
+the unnormalized Wasserstein-2 distance to the true counterfactual and Pearson correlation between outcomes.
+`summary.csv` also records unit RMSE and RMSE divided by the spread of the truth. `cv.csv` contains the
+control validation scores, and `outcomes.csv.gz` contains the plotted points with their original unit index.
+The figure illustrates a single seed. The repeated-run comparisons are in the preceding sections.
+
+![Bivariate counterfactual densities](../results/bivariate_poster/bivariate_poster.png)
+
+The vector PDF is `results/bivariate_poster/bivariate_poster.pdf`. The commands are in `docs/cluster.md`.
+
 ## Card and Krueger
 
 `results/card_krueger` (commit 97b2d1b, as above): effects on full- and part-time employees per store, with 95%
