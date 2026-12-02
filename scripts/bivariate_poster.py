@@ -117,7 +117,7 @@ def plot(out):
                        linewidths=1.05)
         row = scores.loc[method]
         metric = f"$W_2$ = {row.w2:.3f}   ·   $r$ = {row.correlation:+.2f}"
-        ax.set_title(method, color="#202435", fontsize=13, fontweight="semibold", pad=23)
+        ax.set_title(method, color="#202435", fontsize=13, fontweight="bold", pad=23)
         ax.text(0.5, 1.015, metric, transform=ax.transAxes, ha="center", va="bottom",
                 color="#596271", fontsize=11)
         ax.set(xlim=(lo, hi), ylim=(lo, hi), aspect="equal")
@@ -134,7 +134,7 @@ def plot(out):
     bar.set_label("Probability density", fontsize=11)
     bar.outline.set_visible(False)
     truth_line = Line2D([], [], color="#a36a0d", linestyle="--", linewidth=1.2, label="True density contour")
-    fig.legend(handles=[truth_line], loc="outside lower center", frameon=False, fontsize=10.5)
+    fig.legend(handles=[truth_line], loc="outside upper center", frameon=False, fontsize=10.5)
     fig.savefig(out / "bivariate_poster.pdf", bbox_inches="tight",
                 metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(out / "bivariate_poster.png", dpi=450, bbox_inches="tight")
