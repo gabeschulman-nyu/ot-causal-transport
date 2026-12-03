@@ -1,27 +1,29 @@
 """Transporting four mixed outcomes of the ACS Medicaid-expansion sample, working or not: the OT conditional flow on
-coded outcomes with a classifier decoder, against exact OT maps, scored where the truth is observed, and the ATT and
+embedded outcomes with a classifier decoder, against exact OT maps, scored where the truth is observed, and the ATT and
 ATC of the 2014 expansion.
 
-Sample (ottransport.acs.analysis_sample_all): citizens aged 26 to 64 with a high school diploma, GED or less, in states that
-expanded Medicaid by 1 January 2014 (treated) or had not by the end of 2015 (control), working or not. Outcomes over the
-last 12 months: usual weekly hours (0 if not working), annual earnings (wages plus self-employment income, 0 if not
-working), weeks worked (0 if not working, then 6 bins) and insurance type (uninsured, Medicaid, other coverage).
+Sample (ottransport.acs.analysis_sample_all): citizens aged 26 to 64 with a high school diploma, GED or less, in states
+that expanded Medicaid by 1 January 2014 (treated) or had not by the end of 2015 (control), working or not. Outcomes
+over the last 12 months: usual weekly hours (0 if not working), annual earnings (wages plus self-employment income, 0
+if not working), weeks worked (0 if not working, then 6 bins) and insurance type (uninsured, Medicaid, other coverage).
 Covariates of each row, standardized: age, sex, detailed education, Hispanic and Mexican origin, race, citizenship
 type, then the group.
 
-Coding (ottransport.mixed): hours and weeks are ordered levels and earnings a ranked amount, each level coded at the
-middle of its slice of standard normal quantiles plus Gaussian noise; insurance is a triangle vertex plus noise.
+Embedding (ottransport.mixed): hours and weeks are ordered levels and earnings a ranked amount, each level embedded at
+the middle of its slice of standard normal quantiles plus Gaussian noise; each insurance type is one of three equally
+spaced points plus noise.
 Decoding: a classifier draw for hours, weeks and insurance, the slice for earnings; 0 hours means not working, which
 sets weeks and earnings to 0, and working rows draw weeks from the worked bins.
 
 Methods, all fit only on rows that are never scored:
   no change: the target's first-year rows as they are; the scale of the change to recover.
-  OT map within cells: exact OT on the coded outcomes within each of the 48 sex x age band x education x race and
+  OT map within cells: exact OT on the embedded outcomes within each of the 48 sex x age band x education x race and
       ethnicity cells (a cell under 20 source rows uses its sex x age x education cell), on weighted draws of up to
-      3,000 rows per year, nearest-neighbour extension; each row carries its match's observed outcomes.
-  OT map given covariates: exact OT on (coded outcomes, covariates) within the 12 sex x age x education cells.
-  flow: the OT conditional flow given covariates (ottransport.mixed.fit_coded_flow; minibatches within the 12 cells
-      of each group, paired by exact OT on the same joint cost, coded with fresh noise at each step), decoded as above.
+      3,000 rows per year, nearest-neighbour extension; each row takes its match's observed outcomes.
+  OT map given covariates: exact OT on (embedded outcomes, covariates) within the 12 sex x age x education cells.
+  flow: the OT conditional flow given covariates (ottransport.mixed.fit_embedded_flow; minibatches within the 12
+      cells of each group, paired by exact OT on the same joint cost, embedded with fresh noise at each step), decoded
+      as above.
 
 Accuracy designs, 10 repetitions each; the target is observed:
   rows, states, cells: hold out 20% of the rows of each group and year, 20% of each group's states, or 3 of the 12
@@ -55,7 +57,7 @@ import torch
 
 from ottransport.acs import analysis_sample_all, draw, expansion_group, group_years, wquantile
 from ottransport.data import load_acs
-from ottransport.mixed import Decoder, OutcomeCoder, fit_coded_flow, ot_match
+from ottransport.mixed import Decoder, OutcomeEmbedding, fit_embedded_flow, ot_match
 from ottransport.runlog import git_commit
 
 YCOLS = ["hours", "earnings", "weeks", "insurance"]
@@ -223,20 +225,20 @@ def run_task(task_id):
     for gs in sorted(set(keys.values())):
         y0, y1 = (np.concatenate([train[g, p] for g in gs]) for p in (0, 1))
         tr, ref = np.r_[y0, y1], np.arange(len(train[gs[0], 0]))
-        coders = {"flow": OutcomeCoder(Y[tr], KINDS, w=w[tr], ref=ref, work=WORK, seed=seed)}
-        fit = dict(coders=coders, flows={}, ex={})
-        for name, coder in coders.items():
+        embeddings = {"flow": OutcomeEmbedding(Y[tr], KINDS, w=w[tr], ref=ref, work=WORK, seed=seed)}
+        fit = dict(embeddings=embeddings, flows={}, ex={})
+        for name, emb in embeddings.items():
             t = time.time()
-            flow, diag = fit_coded_flow(Y[y0], X[y0], block[y0], Y[y1], X[y1], block[y1], code=coder.encode, lam=LAM,
-                                        w0=w[y0], w1=w[y1], seed=seed + 7 * gs[0], device=DEVICE, **FLOW_X)
+            flow, diag = fit_embedded_flow(Y[y0], X[y0], block[y0], Y[y1], X[y1], block[y1], embed=emb.encode,
+                                           lam=LAM, w0=w[y0], w1=w[y1], seed=seed + 7 * gs[0], device=DEVICE, **FLOW_X)
             fit["flows"][name] = flow
             fit["ex"][name] = dict(flow_sec=time.time() - t, flow_best_step=diag["best_step"],
                                    flow_best_val=diag["best_val"], flow_blocks=diag["n_blocks"])
         t = time.time()
-        fit["decoder"] = Decoder(coders["flow"], Y[y1], X[y1], w=w[y1], seed=seed, device=DEVICE, **DECODER)
+        fit["decoder"] = Decoder(embeddings["flow"], Y[y1], X[y1], w=w[y1], seed=seed, device=DEVICE, **DECODER)
         for ex in fit["ex"].values():
             ex.update(decoder_sec=time.time() - t, decoder_loss=fit["decoder"].trace[-1][1])
-        fit["Z"] = {n: c.encode(Y, np.random.default_rng([seed, 1, *gs])) for n, c in coders.items()}
+        fit["Z"] = {n: c.encode(Y, np.random.default_rng([seed, 1, *gs])) for n, c in embeddings.items()}
         fits[gs] = fit
     rows = []
     for label, g_src, src, (tgt0, tgt1) in evals:
@@ -254,10 +256,10 @@ def run_task(task_id):
         J, Jq = np.hstack([Z, np.sqrt(LAM) * X]), np.hstack([Z[tgt0], np.sqrt(LAM) * Xq])
         preds["OT map given covariates"] = Y[match_in_levels(src, tgt0, J, Jq, w, [coarse], mrng(1))]
         secs["OT map given covariates"] = time.time() - t
-        for k, (name, coder) in enumerate(fit["coders"].items()):
+        for k, (name, emb) in enumerate(fit["embeddings"].items()):
             t = time.time()
             L = fit["flows"][name].transport(fit["Z"][name][tgt0], Xq)
-            preds[name] = coder.decode(L, fit["decoder"], Xq, mrng(2 + k))
+            preds[name] = emb.decode(L, fit["decoder"], Xq, mrng(2 + k))
             secs[name] = time.time() - t
         for method, cf in preds.items():
             row = dict(design=design, rep=rep, evaluation=label, method=method, n_target=len(tgt0), sec=secs[method],

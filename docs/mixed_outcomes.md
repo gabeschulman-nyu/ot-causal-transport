@@ -1,7 +1,7 @@
 # Transporting several outcomes at once, some of them discrete
 
 Code in `src/ottransport/mixed.py` and `scripts/acs_mixed.py`, results in `results/acs_mixed` (commit 8c0f514). The
-method was developed in `gabeschulman-nyu/mixed-outcome-transport`.
+method was developed in `gabeschulman-nyu/mixed-outcome-transport`, which calls the embedding a coding.
 
 ## Question
 
@@ -9,12 +9,12 @@ Changes-in-changes predicts the treated group's outcomes without treatment by le
 distribution changed between two years and applying that change to the treated group's first-year rows. Optimal
 transport (OT) and flow matching give that change for several outcomes jointly and given covariates.
 
-Many survey outcomes are discrete or have large atoms. In the ACS, 35% of the sample reports a usual week of 40 hours,
-a third did not work, and insurance type has three unordered levels. A continuous map applied to these values spreads
-the atoms at 0 and 40 hours over a range, orders the insurance types, and returns values between levels. The outcomes
-are also linked, since a person who did not work has zero weeks and zero earnings. The method below codes the four
-outcomes into one continuous vector, transports the codes with an OT conditional flow given each person's covariates,
-and decodes the result to valid outcomes.
+Many survey outcomes are discrete or pile up on a few values. In the ACS, 35% of the sample reports a usual week of
+40 hours, a third did not work, and insurance type has three unordered levels. A continuous map applied to these
+values spreads the rows at 0 and 40 hours over a range, orders the insurance types, and returns values between levels.
+The outcomes are also linked, since a person who did not work has zero weeks and zero earnings. The method below
+embeds the four outcomes in one continuous vector, transports the embedded outcomes with an OT conditional flow given
+each person's covariates, and decodes the result to valid outcomes.
 
 ## Data
 
@@ -26,37 +26,37 @@ months.
 
 | outcome | kind | values | treated states, 2015 |
 | --- | --- | --- | --- |
-| usual weekly hours | ordered, two large atoms | 0 (did not work), 1 to 99 | 68% worked; 35% at 40 hours |
-| earnings | amount with an atom at 0 | wages plus self-employment income; 0 for non-workers | worker median $30k |
+| usual weekly hours | ordered, large shares at 0 and 40 | 0 (did not work), 1 to 99 | 68% worked; 35% at 40 hours |
+| earnings | amount, 0 for non-workers | wages plus self-employment income; 0 for non-workers | worker median $30k |
 | weeks worked | ordered | 0 (did not work), then 6 bins | 54% at 50 to 52 weeks |
 | health insurance | categorical | uninsured, Medicaid, other coverage | 12% uninsured, 30% Medicaid |
 
 ## Method
 
-![coding, flow and decoder](mixed_outcomes_method.svg)
+![embedding, flow and decoder](mixed_outcomes_method.svg)
 
-1. **Coding.** Each level of hours and weeks, and each distinct amount of earnings, is assigned a slice of standard
-   normal quantiles as wide as its weighted share (about the bottom third of the scale for not working, and about 35%
-   for 40 hours). A level is coded as the midpoint of its slice plus Gaussian noise with the sd of a uniform draw over
-   the slice. Each insurance type is a vertex of an equilateral triangle plus N(0, 0.3²) noise per coordinate, so the
-   three types are equally far apart. The five coordinates are standardized. The coding has no learned parameters,
+1. **Embedding.** Each level of hours and weeks, and each distinct amount of earnings, is assigned a slice of
+   standard normal quantiles as wide as its weighted share (about the bottom third of the scale for not working, and
+   about 35% for 40 hours). A level is embedded at the midpoint of its slice plus Gaussian noise with the sd of a
+   uniform draw over the slice. Each insurance type is one of three equally spaced points in two coordinates, plus
+   N(0, 0.3²) noise per coordinate. The five coordinates are standardized. The embedding has no learned parameters,
    and its noise is redrawn at every training step.
-2. **Flow.** An OT conditional flow matching model learns a velocity field v(z, s; x) that moves the coded first-year
-   outcomes z to the coded second-year outcomes. The covariates x (age, sex, detailed education, Hispanic origin,
-   race, citizenship type, and group) enter through FiLM layers. Each minibatch pairs rows across years by exact OT on
-   |z − z′|² + |x − x′|², within the 12 sex × age band × education cells of each group. The loss is the squared error
-   between v and z₁ − z₀ along the straight path. One fit takes a median of 2.7 minutes on one GPU.
-3. **Decoding.** A classifier, fit by cross-entropy on real second-year rows coded with fresh noise, gives
+2. **Flow.** An OT conditional flow matching model learns a velocity field v(z, s; x) that moves the embedded
+   first-year outcomes z to the embedded second-year outcomes. The covariates x (age, sex, detailed education,
+   Hispanic origin, race, citizenship type, and group) enter through FiLM layers. Each minibatch pairs rows across
+   years by exact OT on |z − z′|² + |x − x′|², within the 12 sex × age band × education cells of each group. The loss
+   is the squared error between v and z₁ − z₀ along the straight path. One fit takes a median of 2.7 minutes on one GPU.
+3. **Decoding.** A classifier, fit by cross-entropy on real second-year rows embedded with fresh noise, gives
    p(level | z, x) for hours, weeks, and insurance, and each transported row draws its levels from it. Zero hours sets
    weeks and earnings to zero, and a worker draws weeks from the worked bins. Earnings take the amount whose slice
    contains the transported value.
 
-The counterfactual for a treated person is their coded first-year outcomes, moved by the control group's flow given
-their covariates and then decoded. In the source repository's comparison on workers, jittered values, quantile
-intervals, and argmax decoding each gave a higher joint TV than this coding and decoder in the rows, states, cells,
+The counterfactual for a treated person is their embedded first-year outcomes, moved by the control group's flow
+given their covariates and then decoded. In the source repository's comparison on workers, jittered values, quantile
+intervals, and argmax decoding each gave a higher joint TV than this embedding and decoder in the rows, states, cells,
 and placebo designs.
 
-The comparators are exact OT maps on the coded outcomes (Torous, Gunsilius, and Rigollet 2024), which send each
+The comparators are exact OT maps on the embedded outcomes (Torous, Gunsilius, and Rigollet 2024), which send each
 first-year row to an observed second-year row and need no decoder. One map is fit within each of 48 sex × age band ×
 education × race and ethnicity cells, and one on outcomes and covariates jointly within the 12 coarser cells. No
 change, the target's first-year rows as they are, gives the size of the change to recover.
@@ -148,12 +148,12 @@ violated in that period. The effect estimates above should be read with that cav
 
 ## Limits
 
-- The decoder is trained on codes of real rows and applied to flow outputs, which can fall between them. A decoder
+- The decoder is trained on embedded real rows and applied to flow outputs, which can fall between them. A decoder
   trained on flow outputs would measure the error from that mismatch.
 - The flow places 1.1 to 1.4 points too much of its output in the 40-hour slice. The decoder is not the source,
-  since coding and decoding the true rows with no flow gives the share at 40 hours to within 0.001. Capping the coding
-  noise of large atoms at an sd of 0.1 removes the excess, but matches the current joint TV only with three times as
-  many training steps (`scripts/flow_checks.py` in `gabeschulman-nyu/mixed-outcome-transport`).
+  since embedding and decoding the true rows with no flow gives the share at 40 hours to within 0.001. Capping the
+  embedding noise of common levels at an sd of 0.1 removes the excess, but matches the current joint TV only with
+  three times as many training steps (`scripts/flow_checks.py` in `gabeschulman-nyu/mixed-outcome-transport`).
 
 ## Reproducing
 

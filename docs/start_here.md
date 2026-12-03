@@ -38,6 +38,7 @@ Each estimator learns k from the control group and applies it to the treated gro
 | CiC per coordinate | Athey and Imbens' quantile map on each coordinate | the tensorized baseline of Torous et al. |
 | OT map (Torous et al.) | exact OT plan between Y_C,0 and Y_C,1 (linear program), extended by nearest neighbour | the method we compare against |
 | entropic map | T_eps(y) = sum_j y1_j softmax_j((g_j - 1/2 \|y - y1_j\|^2) / eps), from the Sinkhorn potential g on Y_C,1 | our regularized estimator |
+| Sinkhorn map | the entropic map plus y minus the source-to-source entropic map at y (Pooladian, Cuturi and Niles-Weed 2022) | debiased entropic map |
 | Monge-gap map | y + g_theta(y), a network fit with the Monge-gap penalty (Uscidda and Cuturi 2023) | neural extension |
 
 How the entropic map differs from the estimator of Torous et al.:
@@ -76,6 +77,7 @@ How the entropic map differs from the estimator of Torous et al.:
 
 ```
 src/ottransport/cic.py         Ctx (the data an estimator sees), DiD, CiC per coordinate, OT map, entropic map, W2
+src/ottransport/sinkhorn.py    entropic and Sinkhorn maps in bounded memory, for large samples
 src/ottransport/monge_gap.py   the Monge-gap map
 src/ottransport/flow.py        the OT conditional flow (docs/condot.md)
 src/ottransport/mixed.py       the flow on several mixed discrete and continuous outcomes (docs/mixed_outcomes.md)
@@ -86,6 +88,8 @@ scripts/torous_sims.py         the paper's simulations, one Slurm array element 
 scripts/card_krueger.py        the paper's application, with subsampling intervals
 scripts/condot_sims.py         conditional changes-in-changes simulations (also condot_rotated.py)
 scripts/acs_*.py               the ACS application (design, cic, holdout, bounds, mixed)
+scripts/gp_runs.py             GP-smoothed OT against the exact and entropic maps
+scripts/entropic_study.py      choosing eps on held-out controls, the Sinkhorn map at scale, and intervals
 scripts/demo_synthetic.py      a small synthetic check (make smoke)
 notebooks/start_here.ipynb     the simulations and Card and Krueger, small, in a few minutes on a laptop
 ```
@@ -115,10 +119,9 @@ Nothing needs a cluster. The full simulation grid (180 runs) is an array job (`d
 The ACS application (the 2014 Medicaid expansion in the American Community Survey) has its own design notes in the
 docstrings of `scripts/acs_*.py`; the method for several mixed outcomes is in `docs/mixed_outcomes.md`.
 
-The entropic study in `scripts/entropic_study.py` selects eps by cross-validation within the controls,
-compares the debiased Sinkhorn map with the original entropic and exact maps from n = 300 to 30,000,
-and compares subsampling and bootstrap intervals. The design and commands are in `docs/results.md`
-and `docs/cluster.md`.
+The entropic study (`scripts/entropic_study.py`, not yet run) chooses eps by cross-validation within the controls,
+compares the Sinkhorn map with the entropic and exact maps from n = 300 to 30,000, and compares subsampling and
+bootstrap intervals.
 
 ## Rules
 

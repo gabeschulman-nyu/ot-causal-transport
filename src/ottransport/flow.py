@@ -1,7 +1,7 @@
 """Conditional flow matching with OT couplings within conditions (needs the `neural` extra). Ported from
 gabeschulman-nyu/tahoe-cic-flow at b9ac3cc.
 
-A velocity field v_theta(y, s; c) is fit so that its flow from s = 0 to 1 carries the period-0 outcomes of a
+A velocity field v_theta(y, s; c) is fit so that its flow from s = 0 to 1 moves the period-0 outcomes of a
 condition to its period-1 outcomes. A condition is a covariate cell (and optionally a group); its features c enter
 through FiLM layers. Each training step draws `groups` conditions and `batch` units per period in each, pairs the
 two minibatches of a condition by their exact OT plan (cic.exact_plan), and regresses v on the straight-line

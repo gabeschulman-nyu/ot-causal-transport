@@ -1,29 +1,29 @@
-"""Changes-in-changes for several outcomes at once, some of them discrete: a fixed continuous coding of the outcomes, an
-OT conditional flow given each row's covariates on the codes, and a classifier that decodes the flow's output (needs
-the `neural` extra). Ported from gabeschulman-nyu/mixed-outcome-transport at c13f6e0. docs/mixed_outcomes.md has the
-method and the ACS results.
+"""Changes-in-changes for several outcomes at once, some of them discrete: a fixed continuous embedding of the
+outcomes, an OT conditional flow on the embedded outcomes given each row's covariates, and a classifier that decodes
+the flow's output (needs the `neural` extra). Ported from gabeschulman-nyu/mixed-outcome-transport at c13f6e0, which
+calls the embedding a coding. docs/mixed_outcomes.md has the method and the ACS results.
 
 Kinds of outcome:
   ordered: levels with an order (whole hours, weeks-worked bins), decoded by a classifier.
-  ranked: an amount with many distinct values and atoms (annual earnings, with an atom at zero), decoded by its rank.
+  ranked: an amount with many distinct values (annual earnings, 0 for every non-worker), decoded by its rank.
   categorical: levels with no order (insurance type), decoded by a classifier.
-Coding. Each level of an ordered or ranked outcome owns a slice of standard normal quantiles as wide as its weighted
-share, [Phi^-1(F(h-)), Phi^-1(F(h))], and is coded as the slice's midpoint Phi^-1((F(h-) + F(h)) / 2) plus Gaussian
+Embedding. Each level of an ordered or ranked outcome owns a slice of standard normal quantiles as wide as its weighted
+share, [Phi^-1(F(h-)), Phi^-1(F(h))], and is embedded at the slice's midpoint Phi^-1((F(h-) + F(h)) / 2) plus Gaussian
 noise with sd = the slice's width / sqrt(12), the sd of a uniform draw over the slice. Common levels get wide slices,
-so the coded marginal is close to N(0, 1) and an atom (40 hours, zero earnings) spreads over its own share of the
-scale. A level never seen in the fitting rows gets an empty slice at its rank. Each categorical level is a vertex of a
-regular simplex with unit edges in K - 1 dimensions plus N(0, SIGMA_CAT^2) noise per coordinate, so all levels are
-equally far apart. Every coded column is then standardized by the mean and sd of reference rows.
-Flow. fit_coded_flow fits v(z, s; x) whose flow from s = 0 to 1 carries the coded period-0 outcomes to the coded
-period-1 outcomes, given each row's covariates x (FiLM layers of flow.Velocity). Each step draws `groups` pairing
-blocks (such as demographic cells of a group) and `batch` rows per period in each, codes their outcomes with fresh
-noise, pairs the two minibatches of a block by the exact OT plan for the cost |z - z'|^2 + lam |x - x'|^2, and regresses
-v(z_s, s; x0) on z1 - z0 at z_s = (1 - s) z0 + s z1 (Tong et al. 2024; Pooladian et al. 2023). The pairs are different
-people (repeated cross-sections), so the covariate term of the cost is what pairs rows with similar x.
-Decoding. A classifier (Decoder) gives p(level | coded outcomes, covariates) for each ordered and categorical outcome,
-and each level is drawn from it. A ranked outcome takes the level whose slice holds its value. With work = (j, zero,
-nonzero), level 0 of outcome j means not working: those rows get 0 for every outcome in `zero`, and working rows draw
-the outcomes in `nonzero` from their non-zero levels only.
+so the embedded marginal is close to N(0, 1) and a common value (40 hours, zero earnings) spreads over its own share of
+the scale. A level never seen in the fitting rows gets an empty slice at its rank. Each categorical level is a vertex
+of a regular simplex with unit edges in K - 1 dimensions plus N(0, SIGMA_CAT^2) noise per coordinate, so all levels
+are equally far apart. Every embedded column is then standardized by the mean and sd of reference rows.
+Flow. fit_embedded_flow fits v(z, s; x) whose flow from s = 0 to 1 moves the embedded period-0 outcomes to the
+embedded period-1 outcomes, given each row's covariates x (FiLM layers of flow.Velocity). Each step draws `groups`
+pairing blocks (such as demographic cells of a group) and `batch` rows per period in each, embeds their outcomes with
+fresh noise, pairs the two minibatches of a block by the exact OT plan for the cost |z - z'|^2 + lam |x - x'|^2, and
+regresses v(z_s, s; x0) on z1 - z0 at z_s = (1 - s) z0 + s z1 (Tong et al. 2024; Pooladian et al. 2023). The pairs are
+different people (repeated cross-sections), so the covariate term of the cost is what pairs rows with similar x.
+Decoding. A classifier (Decoder) gives p(level | embedded outcomes, covariates) for each ordered and categorical
+outcome, and each level is drawn from it. A ranked outcome takes the level whose slice holds its value. With work =
+(j, zero, nonzero), level 0 of outcome j means not working: those rows get 0 for every outcome in `zero`, and working
+rows draw the outcomes in `nonzero` from their non-zero levels only.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ class Ranks:
     def index(self, y):
         return np.searchsorted(self.levels, np.asarray(y, float))
 
-    def code(self, y, rng):
+    def embed(self, y, rng):
         y = np.asarray(y, float)
         a, b = (self.cdf[np.searchsorted(self.levels, y, s)] for s in ("left", "right"))
         lo, hi, mid = (ndtri(np.clip(p, EPS, 1 - EPS)) for p in (a, b, (a + b) / 2))
@@ -70,8 +70,8 @@ class Ranks:
         return self.levels[np.minimum(k, len(self.levels) - 1)]
 
 
-class OutcomeCoder:
-    """Codes rows of outcomes Y (n, k), column j of kind kinds[j], into Z (n, D), and decodes Z back to outcomes.
+class OutcomeEmbedding:
+    """Embeds rows of outcomes Y (n, k), column j of kind kinds[j], as Z (n, D), and decodes Z back to outcomes.
 
     Levels and shares come from the rows Y (weights w), the standardization from the rows ref of Y. `slices[j]` gives
     the columns of Z that hold outcome j."""
@@ -106,15 +106,15 @@ class OutcomeCoder:
                 v = self.vertex[j]
                 cols.append(v[self.cats[j].index(Y[:, j])] + SIGMA_CAT * rng.standard_normal((len(Y), v.shape[1])))
             else:
-                cols.append(self.ranks[j].code(Y[:, j], rng)[:, None])
+                cols.append(self.ranks[j].embed(Y[:, j], rng)[:, None])
         return np.hstack(cols)
 
     def encode(self, Y, rng):
         return (self._raw(np.asarray(Y, float), rng) - self.m) / self.s
 
     def decode(self, Z, decoder, X, rng):
-        """Outcomes from codes Z and the rows' covariates X: classifier draws for the ordered and categorical outcomes,
-        the slice for the ranked ones, and the work rule (module docstring)."""
+        """Outcomes from embedded outcomes Z and the rows' covariates X: classifier draws for the ordered and
+        categorical outcomes, the slice for the ranked ones, and the work rule (module docstring)."""
         Z = np.asarray(Z, float)
         raw = Z * self.s + self.m
         prob = decoder.prob(Z, X)
@@ -147,18 +147,19 @@ def _draw(p, rng):
 
 
 class Decoder:
-    """p(level | coded outcomes Z, covariates X) for each ordered and categorical outcome: one MLP with a softmax head
-    per outcome, fit by cross-entropy on rows (Y, X) re-coded with fresh noise at every step and drawn with weights w.
-    It sees the true pairs (level, noisy code), so it learns the posterior under the coding's own noise."""
+    """p(level | embedded outcomes Z, covariates X) for each ordered and categorical outcome: one MLP with a softmax
+    head per outcome, fit by cross-entropy on rows (Y, X) embedded with fresh noise at every step and drawn with
+    weights w. It sees the true pairs (level, noisy embedding), so it learns the posterior under the embedding's own
+    noise."""
 
-    def __init__(self, coder, Y, X, w=None, steps=3000, batch=4096, lr=1e-3, width=256, seed=0, device="cpu"):
+    def __init__(self, emb, Y, X, w=None, steps=3000, batch=4096, lr=1e-3, width=256, seed=0, device="cpu"):
         torch.manual_seed(seed)
         rng = np.random.default_rng([seed, 7])
         Y, X = np.asarray(Y, float), np.asarray(X, np.float32)
-        self.device, self.heads = device, coder.heads
-        self.k = [len(coder.levels(j)) for j in self.heads]
-        target = np.column_stack([coder.level_index(j, Y[:, j]) for j in self.heads])
-        d = int(coder.slices[-1].stop) + X.shape[1]
+        self.device, self.heads = device, emb.heads
+        self.k = [len(emb.levels(j)) for j in self.heads]
+        target = np.column_stack([emb.level_index(j, Y[:, j]) for j in self.heads])
+        d = int(emb.slices[-1].stop) + X.shape[1]
         self.net = nn.Sequential(nn.Linear(d, width), nn.SiLU(), nn.Linear(width, width), nn.SiLU(),
                                  nn.Linear(width, sum(self.k))).to(device)
         opt = torch.optim.AdamW(self.net.parameters(), lr=lr, weight_decay=1e-4)
@@ -167,7 +168,7 @@ class Decoder:
         self.trace = []
         for step in range(steps):
             i = rng.choice(len(Y), batch, p=p)
-            z = coder.encode(Y[i], rng)
+            z = emb.encode(Y[i], rng)
             inp = torch.as_tensor(np.hstack([z, X[i]]), dtype=torch.float32, device=device)
             t = torch.as_tensor(target[i], device=device)
             loss = sum(nn.functional.cross_entropy(lg, t[:, h])
@@ -182,7 +183,7 @@ class Decoder:
 
     @torch.no_grad()
     def prob(self, Z, X):
-        """{outcome column: (n, levels) posterior probabilities} for codes Z."""
+        """{outcome column: (n, levels) posterior probabilities} for embedded outcomes Z."""
         out = {j: [] for j in self.heads}
         for i in np.array_split(np.arange(len(Z)), max(1, len(Z) // 50_000)):
             inp = torch.as_tensor(np.hstack([Z[i], X[i]]), dtype=torch.float32, device=self.device)
@@ -191,14 +192,14 @@ class Decoder:
         return {j: np.vstack(v) for j, v in out.items()}
 
 
-class CodedFlow:
-    """A fitted flow on coded outcomes: the network and the mean of the coded period-0 rows."""
+class EmbeddedFlow:
+    """A fitted flow on embedded outcomes: the network and the mean of the embedded period-0 rows."""
 
     def __init__(self, model, mu):
         self.model, self.mu = model, mu
 
     def transport(self, z, x, steps=32, chunk=20_000):
-        """Push coded outcomes z (n, d) through the flow, row i with covariates x[i]."""
+        """Push embedded outcomes z (n, d) through the flow, row i with covariates x[i]."""
         dev = next(self.model.parameters()).device
         out = []
         for i in np.array_split(np.arange(len(z)), max(1, len(z) // chunk)):
@@ -208,18 +209,18 @@ class CodedFlow:
         return np.vstack(out)
 
 
-def fit_coded_flow(y0, x0, b0, y1, x1, b1, code, lam=1.0, seed=0, steps=4000, groups=8, batch=256, lr=1e-3,
-                   val_frac=0.1, eval_every=200, w0=None, w1=None, device="cpu", **kw):
-    """Flow given each row's covariates on coded outcomes, for covariates that are fixed over time.
+def fit_embedded_flow(y0, x0, b0, y1, x1, b1, embed, lam=1.0, seed=0, steps=4000, groups=8, batch=256,
+                      lr=1e-3, val_frac=0.1, eval_every=200, w0=None, w1=None, device="cpu", **kw):
+    """Flow given each row's covariates on embedded outcomes, for covariates that are fixed over time.
 
-    Rows of period 0 (outcomes y0, covariates x0, pairing block b0) and period 1 (y1, x1, b1); blocks coded 0..B-1.
-    code(Y, rng) codes outcomes (fresh noise at each call); covariates enter as given (standardize them first). Each
+    Rows of period 0 (outcomes y0, covariates x0, pairing block b0) and period 1 (y1, x1, b1); blocks numbered 0..B-1.
+    embed(Y, rng) embeds outcomes (fresh noise at each call); covariates enter as given (standardize them first). Each
     step draws `groups` blocks and `batch` rows per period in each (weighted by w0, w1 if given) and pairs them by
-    exact OT on the joint cost (module docstring). Coded outcomes are centered at the mean of coded y0. Returns the
-    CodedFlow at the best held-out loss (val_frac of each block) and diagnostics."""
+    exact OT on the joint cost (module docstring). Embedded outcomes are centered at the mean of embedded y0. Returns
+    the EmbeddedFlow at the best held-out loss (val_frac of each block) and diagnostics."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    mu = code(y0, rng).mean(0).astype(np.float32)
+    mu = embed(y0, rng).mean(0).astype(np.float32)
     X0, X1 = (np.asarray(a, dtype=np.float32) for a in (x0, x1))
     B = int(max(b0.max(), b1.max())) + 1
 
@@ -242,7 +243,7 @@ def fit_coded_flow(y0, x0, b0, y1, x1, b1, code, lam=1.0, seed=0, steps=4000, gr
         a, b, c = [], [], []
         for k in ks:
             i0, i1 = pick(p0[k], w0), pick(p1[k], w1)
-            z0, z1 = (code(y[i], rng).astype(np.float32) - mu for y, i in ((y0, i0), (y1, i1)))
+            z0, z1 = (embed(y[i], rng).astype(np.float32) - mu for y, i in ((y0, i0), (y1, i1)))
             j = exact_plan(np.hstack([z0, np.sqrt(lam) * X0[i0]]), np.hstack([z1, np.sqrt(lam) * X1[i1]])).argmax(1)
             a.append(z0), b.append(z1[j]), c.append(X0[i0])
         za, zb, cx = (torch.as_tensor(np.stack(v)).to(device) for v in (a, b, c))
@@ -274,7 +275,7 @@ def fit_coded_flow(y0, x0, b0, y1, x1, b1, code, lam=1.0, seed=0, steps=4000, gr
         sched.step()
     model.load_state_dict(best_state)
     model.eval()
-    return CodedFlow(model, mu), dict(best_step=best_step, best_val=best, n_blocks=len(ok), log=log)
+    return EmbeddedFlow(model, mu), dict(best_step=best_step, best_val=best, n_blocks=len(ok), log=log)
 
 
 def ot_match(A, B, Q):
