@@ -3,7 +3,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from ottransport.mixed import Decoder, OutcomeCoder, Ranks, fit_coded_flow, ot_match, simplex  # noqa: E402
+from ottransport.mixed import Decoder, OutcomeEmbedding, Ranks, fit_embedded_flow, ot_match, simplex  # noqa: E402
 
 KINDS = ["ordered", "ranked", "ordered", "categorical"]
 WORK = (0, [1, 2], [2])
@@ -30,7 +30,7 @@ def test_simplex_has_unit_edges():
 def test_ranks_give_each_level_its_share_of_the_normal_scale():
     y = np.r_[np.zeros(500), np.full(300, 40.0), np.arange(41.0, 241)]
     r = Ranks(y)
-    z = r.code(y, np.random.default_rng(0))
+    z = r.embed(y, np.random.default_rng(0))
     assert abs(np.mean(z[:500]) + 0.674) < 0.05  # midpoint of the bottom half of the scale: Phi^-1(0.25)
     assert np.mean(r.lookup(z[500:800]) == 40) > 0.9
     assert np.mean(r.lookup(z[800:]) == y[800:]) > 0.8  # single rows: the noise spills into a neighbour 8% of the time
@@ -38,7 +38,7 @@ def test_ranks_give_each_level_its_share_of_the_normal_scale():
 
 def test_decoder_recovers_levels_and_keeps_work_consistent():
     Y, x = rows()
-    c = OutcomeCoder(Y, KINDS, work=WORK)
+    c = OutcomeEmbedding(Y, KINDS, work=WORK)
     assert c.slices[3] == slice(3, 5) and c.heads == [0, 2, 3]
     dec = Decoder(c, Y, x, steps=300, batch=1024, lr=3e-3)
     out = c.decode(c.encode(Y, np.random.default_rng(2)), dec, x, np.random.default_rng(3))
@@ -56,9 +56,9 @@ def test_flow_fits_and_moves_toward_the_second_period():
     Y0, x0 = rows(2000, 1)
     Y1, x1 = rows(2000, 2)
     Y1[:, 0] = np.where(Y1[:, 0] == 40, 45, Y1[:, 0])
-    c = OutcomeCoder(np.r_[Y0, Y1], KINDS, work=WORK)
+    c = OutcomeEmbedding(np.r_[Y0, Y1], KINDS, work=WORK)
     b = np.zeros(2000, int)
-    fit, _ = fit_coded_flow(Y0, x0, b, Y1, x1, b, code=c.encode, steps=200, groups=1, batch=256, width=64, depth=2)
+    fit, _ = fit_embedded_flow(Y0, x0, b, Y1, x1, b, embed=c.encode, steps=200, groups=1, batch=256, width=64, depth=2)
     z0 = c.encode(Y0, np.random.default_rng(5))
     L = fit.transport(z0, x0)
     assert L.shape == z0.shape and np.mean(L[:, 0]) > np.mean(z0[:, 0])
