@@ -38,40 +38,33 @@ floor"), and unit-level error. Medians of W2 / floor:
 
 ## Entropic regularization and intervals
 
-`scripts/entropic_study.py` runs a separate experiment with the bivariate, convex and shifted convex designs,
-all in two dimensions. The nonlinear designs fix the coordinate pairs to (0, 1) and (1, 0) so the map is
-nonconstant and stays the same across sample sizes. The scaling grid uses 20 seeds per design and sample size
-(300, 1,000, 3,000, 10,000 and 30,000 observations per cell), in outcome units. Exact OT uses the full empirical
-plan and nearest-neighbor extension. The regularized methods also fit the full samples.
+`scripts/entropic_study.py`, no results yet (commands in `docs/cluster.md`). All three parts use the bivariate,
+convex and shifted convex designs in two dimensions, with outcomes in their own units. The nonlinear designs fix the
+coordinate pairs to (0, 1) and (1, 0), so the map is not constant and stays the same across sample sizes. The convex
+designs have heavy tails, which can dominate the distribution scores and widen root-n intervals.
 
-Each control period is split in two. The candidate epsilon is a fraction of total source-control variance, computed
-in the training half. A map fit to one half of each period pushes the held-out pre-period controls forward. Its
-score is the sliced W2 distance to the held-out post-period controls, using the same 64 equally spaced projections
-for every candidate. Each estimator chooses the fraction with the lowest mean score across the two folds and then
-refits on all controls. The true counterfactual enters only the final scores, sliced W2 and paired unit RMSE.
-Candidates with unbalanced marginals are recorded in the validation table and excluded from selection. If none
-of the default candidates balances both folds, the search tries successively larger fractions until one balances.
-The convex designs have heavy outcome tails, which can dominate distribution error and stress root-n intervals.
-The validation criterion measures a marginal distribution fit within the controls. Accuracy on the shifted
-treated sample is evaluated separately.
-
-The Sinkhorn map of Pooladian, Cuturi and Niles-Weed (2022, §3) adds x minus the source-to-source entropic map
-at x to the usual cross-period entropic map. Both problems use the same epsilon and cost. The correction
-recovers translations between identical empirical shapes. Performance with different shapes is measured in the
-simulation. [Paper](https://proceedings.mlr.press/v162/pooladian22a.html)
-
-For inference, we compare symmetric centered 95% intervals for the mean treatment effect on each outcome. The
-statistic is the absolute deviation of the resampled estimate from the full estimate. Subsampling draws without
-replacement and multiplies the resulting half-width by the square root of the block-to-sample ratio. The ordinary
-bootstrap draws full-size samples with replacement. Each resample repeats both epsilon selection and map fitting.
-The bivariate and shifted designs use 100 datasets of 300 observations per cell and 199 draws per interval method
-and dataset. The interval tables record how many resamples required a larger fraction. Subsampling uses
-54 observations per cell. The synthetic post-treatment outcome equals the untreated counterfactual plus (0.3, −0.2).
-Two control periods are resampled separately, and the treated pair stays together. Coverage and width are reported.
-For Card and Krueger, resampling is stratified by state and keeps both waves of each restaurant together. The
-300-store blocks contain 58 Pennsylvania and 242 New Jersey restaurants. The two Pennsylvania waves use the same
-fold in cross-validation, and copies of a bootstrapped restaurant stay within one fold. The application reports
-interval bounds and widths.
+- **Choosing ε.** Each control period is split in two. A map fit on one half of each period pushes the held-out
+  pre-period controls forward, and its score is the sliced W2 (64 fixed projections) to the held-out post-period
+  controls. Candidate values of ε are fractions of the source controls' total variance in the training half. Each
+  estimator takes the fraction with the lowest mean score over the two folds and refits on all controls. Candidates
+  whose plans leave the marginals unbalanced are recorded and excluded; if no default candidate balances both folds,
+  larger fractions are tried until one does. The criterion measures fit within the controls, and the true
+  counterfactual enters only the final scores (sliced W2 and paired unit RMSE).
+- **Scaling.** The exact OT map (full plan, nearest-neighbour extension), the entropic map, and the Sinkhorn map of
+  Pooladian, Cuturi and Niles-Weed ([2022](https://proceedings.mlr.press/v162/pooladian22a.html), §3), which adds x
+  minus the source-to-source entropic map at x to the cross-period entropic map, with the same ε and cost. The
+  correction recovers a translation between identical empirical shapes. 20 seeds per design at 300, 1,000, 3,000,
+  10,000 and 30,000 observations per cell.
+- **Intervals.** Symmetric centered 95% intervals for the mean effect on each outcome, from the absolute deviation of
+  the resampled estimate from the full one. Subsampling draws 54 observations per cell without replacement and scales
+  the half-width by the square root of the block-to-sample ratio; the bootstrap draws full-size samples with
+  replacement. Each resample repeats the choice of ε and the fit. The bivariate and shifted designs use 100 datasets
+  of 300 observations per cell, 199 draws per method and dataset, and a true effect of (0.3, −0.2). The two control
+  periods are resampled separately, and each treated pair stays together. The tables report coverage, width, and how
+  many resamples needed a larger fraction. For Card and Krueger, resampling is stratified by state and keeps both
+  waves of a restaurant together (a block of 300 holds 58 Pennsylvania and 242 New Jersey restaurants). Both
+  Pennsylvania waves of a restaurant, and every bootstrap copy of it, fall in the same cross-validation fold. The
+  application reports interval bounds and widths.
 
 ## Bivariate counterfactual densities
 
@@ -115,8 +108,8 @@ within Pennsylvania.
 | Monge-gap map | 2.61 | -1.55 | |
 
 The replication matches the paper for DiD and comes within 0.06 for the other two; the exact OT gap likely comes
-from ties in the integer employment counts. All intervals overlap. On these data the choice of estimator does not change the
-conclusion of more full-time and fewer part-time employees in New Jersey.
+from ties in the integer employment counts. All intervals overlap. On these data the choice of estimator does not
+change the conclusion of more full-time and fewer part-time employees in New Jersey.
 
 ## ACS: Medicaid expansion design
 
@@ -139,7 +132,7 @@ Weighted difference in differences with 95% intervals from resampling states wit
 
 The design reproduces a coverage gain with no detectable change in employment, which supports restricting the
 transport estimators to workers (positive hours and wage income, about 130,000 to 150,000 per group and year).
-Among workers, 52% report a usual week of exactly 40 hours, so the transport estimators need a rule for that atom.
+Among workers, 52% report a usual week of 40 hours, so the transport estimators need a rule for ties there.
 
 ## ACS: conditional changes-in-changes on worker outcomes
 
@@ -185,8 +178,8 @@ Findings:
   expansion.
 - For the share working 35 hours or more, DiD and the entropic map give intervals that exclude zero (ATT +0.9 and
   +1.0 points, ATC -0.5 and -0.7), but their placebo means are of the same size and sign (+0.8 and -0.8 or -0.9).
-  These estimates are likely artifacts of the 40-hour atom, which holds about half the rows: a mean shift or a map
-  that averages over targets moves part of the atom across the 35-hour threshold. Both exact OT maps send each row
+  These estimates are likely artifacts of the tie at 40 hours, which holds about half the rows: a mean shift or a
+  map that averages over targets moves some of those rows across the 35-hour threshold. Both exact OT maps send each row
   to an observed outcome and give +0.2 to +0.3 points with placebo means near zero.
 - The covariate cells change little at this sample size: the OT map within cells and the OT map without x give
   close estimates. On the placebo every method reaches a within-cell W2 ratio of 1.07 to 1.16. DiD is as close as
@@ -263,17 +256,16 @@ Findings:
   identified set is about 3 hours wide, and every method's estimate lies inside it in every run.
 - The point under independence agrees with the methods above on mean hours (+0.04 and +0.10). On the 35+ hours
   share it gives +0.2 and +0.3 points with placebo mean 0.0, close to the exact OT maps (+0.2 and +0.3) and away
-  from the +0.9 and +1.0 points of DiD and the entropic map. Those methods fall outside the bounds in
-  some runs, mostly for the ATC, which is consistent with their 35+ hours estimates being an artifact of the
-  40-hour atom.
+  from the +0.9 and +1.0 points of DiD and the entropic map. Those methods fall outside the bounds in some runs,
+  mostly for the ATC, which is consistent with their 35+ hours estimates being an artifact of the tie at 40 hours.
 
 ## ACS: several outcomes at once
 
 `results/acs_mixed` (commit 8c0f514); method, designs and full results in `docs/mixed_outcomes.md`. Everyone in the
 sample, working or not, with four outcomes: usual weekly hours, earnings, weeks worked and insurance type (uninsured,
-Medicaid, other). Each outcome is coded into a continuous vector, moved by the OT conditional flow given each row's
-covariates, and decoded by a classifier draw. The comparators are exact OT maps on the coded outcomes, within 48 cells
-or given covariates within 12 cells.
+Medicaid, other). The outcomes are embedded in one continuous vector, moved by the OT conditional flow given each
+row's covariates, and decoded by a classifier draw. The comparators are exact OT maps on the embedded outcomes,
+within 48 cells or given covariates within 12 cells.
 
 Mean joint TV over 504 outcome cells, relative TV in parentheses (0 recovers the whole change, 1 is no change):
 
