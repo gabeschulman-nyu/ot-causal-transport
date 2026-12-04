@@ -90,6 +90,9 @@ The joint OT maps recover the negative correlation. Their W2 distances are 0.043
 
 The vector PDF is `results/bivariate_poster/bivariate_poster.pdf`. The commands are in `docs/cluster.md`.
 
+The [course poster figures](../figures/README.md) include a four-panel version of the same bivariate draw
+and the Card and Krueger store-level violins with subsampling intervals.
+
 ## Card and Krueger
 
 `results/card_krueger` (commit 97b2d1b, as above): effects on full- and part-time employees per store, with 95%

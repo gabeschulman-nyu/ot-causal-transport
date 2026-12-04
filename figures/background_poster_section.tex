@@ -1,0 +1,34 @@
+% Requires graphicx and \newsavebox{\responseplot} in the preamble.
+\begin{figure}
+  \centering
+
+  \sbox{\responseplot}{%
+    \includegraphics[width=0.41\linewidth]
+      {figures/multivariate_response.pdf}%
+  }
+
+  \begin{minipage}[t]{0.57\linewidth}
+    \vspace{0pt}
+    \centering
+    \parbox[c][\ht\responseplot][c]{\linewidth}{%
+      \centering
+      \includegraphics[width=\linewidth,height=\ht\responseplot,keepaspectratio]
+        {figures/causal_model.pdf}%
+    }
+    \caption{The untreated evolution map \(p\) takes the treated
+      baseline to the missing counterfactual (dashed box).
+      Adapted from Torous et al.~[1], Fig.~1.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.41\linewidth}
+    \vspace{0pt}
+    \centering
+    \parbox[c][\ht\responseplot][c]{\linewidth}{%
+      \centering
+      \usebox{\responseplot}%
+    }
+    \caption{In this synthetic draw, coordinate-wise CiC
+      predicts positive correlation (\(+0.81\)).
+      Exact and entropic OT recover the negative sign
+      of the true correlation (\(-0.79\)).}
+  \end{minipage}
+\end{figure}
