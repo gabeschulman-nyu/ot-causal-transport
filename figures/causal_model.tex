@@ -1,0 +1,50 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\fontsize{13}{16}\selectfont,
+  observed/.style={
+    draw=posterpurple,fill=posterpurple!8,
+    rounded corners=2.5pt,line width=0.65pt,
+    minimum width=1.62cm,minimum height=0.97cm
+  },
+  target/.style={observed,fill=white,densely dashed},
+  map/.style={-{Stealth[length=2.3mm,width=1.9mm]},draw=black!78,
+    line width=0.7pt},
+  evolution/.style={map,draw=posterpurple,line width=1.2pt},
+  comparison/.style={map,draw=postergold,line width=1pt},
+  latent/.style={map,draw=black!48,dashed},
+  heading/.style={font=\sffamily\bfseries\fontsize{16}{19}\selectfont,
+    text=posterpurple},
+  tag/.style={inner sep=2.5pt}
+]
+  \node[heading] at (1.05,5.85) {Control};
+  \node[heading] at (5.95,5.85) {Treatment};
+
+  \node[anchor=east] at (-1.01,4.85) {$t=1$};
+  \node[anchor=east] at (-1.01,0) {$t=0$};
+
+  \node[observed] (c1) at (0,4.85) {$\mathbb{P}_{Y_{C,1}}$};
+  \node[observed] (c0) at (0,0) {$\mathbb{P}_{Y_{C,0}}$};
+  \node (v1) at (2.15,2.43) {$\nu$};
+  \node (v0) at (2.15,0) {$\nu$};
+
+  \node[target] (cf) at (3.95,4.85) {$\mathbb{P}_{Y^\dagger_{T,1}}$};
+  \node[observed] (t0) at (3.95,0) {$\mathbb{P}_{Y_{T,0}}$};
+  \node[observed] (t1) at (7.95,4.85) {$\mathbb{P}_{Y_{T,1}}$};
+  \node (u1) at (5.95,2.43) {$\nu^\star$};
+  \node (u0) at (5.95,0) {$\nu^\star$};
+
+  \foreach \a/\b in {c0/c1,t0/cf}
+    \draw[evolution] (\a) -- node[tag,left,text=posterpurple] {$p$} (\b);
+
+  \foreach \a/\b in {v0/v1,u0/u1}
+    \draw[latent] (\a) -- (\b);
+
+  \foreach \a/\b in {v0/c0,u0/t0}
+    \draw[map] (\a) -- node[tag,above] {$h_0$} (\b);
+
+  \foreach \a/\b in {v1/c1,u1/cf}
+    \draw[map] (\a) -- node[tag,above right] {$h_1$} (\b);
+
+  \draw[map] (u1) -- node[tag,below right] {$h_1^\star$} (t1);
+  \draw[comparison] (t1) -- node[tag,above,text=postergold] {$T$} (cf);
+\end{tikzpicture}

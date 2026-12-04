@@ -66,6 +66,33 @@ designs have heavy tails, which can dominate the distribution scores and widen r
   Pennsylvania waves of a restaurant, and every bootstrap copy of it, fall in the same cross-validation fold. The
   application reports interval bounds and widths.
 
+## Bivariate counterfactual densities
+
+`results/bivariate_poster` shows one realization of the affine simulation from
+`notebooks/start_here.ipynb` (3,000 observations per sample, NumPy seed 0). Coordinate-wise CiC, exact OT,
+entropic OT, debiased entropic OT and GP-smoothed OT all use the same control and treated pre-period samples.
+The regularization fractions are selected separately by two-fold cross-validation on the controls.
+The true counterfactual is used for evaluation.
+
+All six panels use a Gaussian KDE with isotropic kernel covariance $0.04^2 I$, the same grid, axis limits and
+absolute density levels. The dashed gold contour marks the true density at 20% of its peak. Each panel reports
+the unnormalized Wasserstein-2 distance to the true counterfactual and Pearson correlation between outcomes.
+`summary.csv` also records unit RMSE and RMSE divided by the spread of the truth. `cv.csv` contains the
+control validation scores, and `outcomes.csv.gz` contains the plotted points with their original unit index.
+The figure illustrates a single seed. The repeated-run comparisons are in the preceding sections.
+
+![Bivariate counterfactual densities](../results/bivariate_poster/bivariate_poster.png)
+
+The selected regularization fractions are 0.01 for the entropic map and 0.03 for the debiased map. In this seed,
+coordinate-wise CiC retains a positive correlation (0.807), while the true counterfactual has correlation -0.795.
+The joint OT maps recover the negative correlation. Their W2 distances are 0.0435 (exact), 0.0400 (entropic),
+0.0327 (debiased) and 0.0335 (GP-smoothed).
+
+The vector PDF is `results/bivariate_poster/bivariate_poster.pdf`. The commands are in `docs/cluster.md`.
+
+The [course poster figures](../figures/README.md) include a four-panel version of the same bivariate draw
+and the Card and Krueger store-level violins with subsampling intervals.
+
 ## Card and Krueger
 
 `results/card_krueger` (commit 97b2d1b, as above): effects on full- and part-time employees per store, with 95%

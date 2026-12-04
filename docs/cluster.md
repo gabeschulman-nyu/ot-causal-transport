@@ -185,6 +185,16 @@ Each study writes gzipped CSVs, a summary and its git commit to `results/entropi
 checks that every task comes from one clean commit with the same resampling settings. For a pilot, set `--out` to a
 scratch folder and aggregate an incomplete array with `--allow-partial`.
 
+**`bivariate_poster`**: six KDE panels for the bivariate simulation in `notebooks/start_here.ipynb`. The same
+3,000 rows per sample are used by every method. The two entropic maps use the control-only tuning procedure in
+`scripts/entropic_study.py`. A CPU fit writes the predictions, scores, validation scores, and Git metadata.
+Both PNG and vector PDF use the saved outcomes.
+
+```bash
+uv run --frozen python scripts/bivariate_poster.py
+uv run --frozen python scripts/bivariate_poster.py --plot-only
+```
+
 ## NYU clusters
 
 ### Cloudburst (the course cluster)

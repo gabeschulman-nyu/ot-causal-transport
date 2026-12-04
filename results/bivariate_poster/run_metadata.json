@@ -1,0 +1,23 @@
+{
+  "git_commit": "93d1bbc9f2789d270c1b816e719a9038b37fc5fd",
+  "setting": "bivariate",
+  "n": 3000,
+  "seed": 0,
+  "standardize": false,
+  "eps_fractions": {
+    "Entropic OT": 0.01,
+    "Debiased entropic OT": 0.03
+  },
+  "eps_scale": 0.10121431372615672,
+  "bandwidth": 0.04,
+  "grid_size": 224,
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pot": "0.9.7.post1",
+    "matplotlib": "3.11.2"
+  }
+}

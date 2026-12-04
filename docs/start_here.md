@@ -123,6 +123,11 @@ The entropic study (`scripts/entropic_study.py`, not yet run) chooses eps by cro
 compares the Sinkhorn map with the entropic and exact maps from n = 300 to 30,000, and compares subsampling and
 bootstrap intervals.
 
+The six-panel density comparison in `results/bivariate_poster/bivariate_poster.pdf` uses the same simulated
+sample as the notebook and includes both tuned entropic maps and GP-smoothed OT.
+
+The course poster figures and LaTeX blocks are in [figures/](../figures/README.md), with reproduction commands.
+
 ## Rules
 
 - Open data only. Credentialed data never enter the repo.

@@ -1,0 +1,29 @@
+% Replace the DiD/CiC text with this row.
+% Uses the existing figure/caption format; numbering follows the poster's counter.
+\begingroup
+\edef\baselinefigureheight{\the\dimexpr 6.5\baselineskip\relax}
+\begin{figure}
+  \centering
+  \begin{minipage}[c]{0.220\linewidth}
+    \caption{\textbf{DiD.} Under parallel trends, add the control mean
+      change to the treated baseline mean. The gap to the observed
+      treated mean is the ATT.}
+    \label{fig:did-poster}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.265\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=\baselinefigureheight,keepaspectratio]{figures/did_poster.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.265\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=\baselinefigureheight,keepaspectratio]{figures/cic_poster.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.220\linewidth}
+    \caption{\textbf{CiC.} Match control quantiles,
+      \mbox{$p=F_{C,1}^{-1}\circ F_{C,0}$},
+      and apply $p$ to recover the treated counterfactual. Assumes a common
+      increasing trend and stable within-group latent distributions.}
+    \label{fig:cic-poster}
+  \end{minipage}
+\end{figure}
+\endgroup
