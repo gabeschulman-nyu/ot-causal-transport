@@ -286,8 +286,14 @@ Mean joint TV over 504 outcome cells, relative TV in parentheses (0 recovers the
 - The flow puts the expansion's effect on Medicaid enrolment at +9.1 (ATT) and +9.5 (ATC) points, and on the
   uninsured share at −6.2 and −7.5 points, against +7.1 and −4.0 for DiD. It shows no effect on the share working,
   hours or earnings beyond its own placebo error.
+- On mean earnings (ATT, $1,000s) the two exact OT maps give +1.43 and +1.29, against −0.35 for the flow and +0.31
+  for DiD. The exact maps also have the largest earnings error on people not seen (RMSE 1.32 and 1.59, against 0.47
+  for the flow).
 
 ![relative TV by design](../results/acs_mixed/relative_tv.png)
+
+The poster figure (`figures/acs_results.pdf`, from `scripts/acs_poster_figure.py`) shows the joint TV in the three
+held-out designs and the Medicaid and earnings effects.
 
 ## Conditional changes-in-changes: simulations
 

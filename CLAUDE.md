@@ -1,8 +1,9 @@
 # ot-causal-transport
 
-L2MD course project: regularized changes-in-changes with optimal transport. The entropic OT map (and a neural map)
-against the exact OT estimator of Torous, Gunsilius and Rigollet (2024), on their simulations and the Card and
-Krueger data. New contributors start at `docs/start_here.md` and `notebooks/start_here.ipynb`.
+L2MD course project: multivariate changes-in-changes with optimal transport. The entropic OT map against the exact
+OT estimator of Torous, Gunsilius and Rigollet (2024) on their simulations and the Card and Krueger data, and an OT
+conditional flow for mixed outcomes on the ACS Medicaid expansion. Poster figures: `figures/README.md`
+(`make figures`). New contributors start at `docs/start_here.md` and `notebooks/start_here.ipynb`.
 Project hub (status, results, open questions, current work order):
 https://app.notion.com/p/40f083defa0981e39960de10653f7e4d
 
