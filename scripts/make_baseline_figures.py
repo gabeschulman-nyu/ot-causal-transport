@@ -33,7 +33,7 @@ plt.rcParams.update({
 })
 
 def save(fig, name):
-    fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 

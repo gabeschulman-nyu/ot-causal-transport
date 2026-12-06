@@ -1,7 +1,7 @@
 [project]
 name = "ottransport"
 version = "0.1.0"
-description = "Optimal-transport methods for transporting treatment effects to unobserved covariate regions (L2MD course project)"
+description = "Multivariate changes-in-changes with optimal transport (L2MD course project)"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [

@@ -1,32 +1,63 @@
-# Regularized changes-in-changes with optimal transport
+# Expanding optimal transport for multivariate distributional causal inference
 
-L2MD course project (NYU, Fall 2026). Torous, Gunsilius and Rigollet (2024) estimate the counterfactual distribution
-of a treated group's multivariate outcomes with an exact optimal transport map between the control group's outcomes
-before and after the intervention. We replace their estimator with the entropic OT map (Sinkhorn plus barycentric
-projection), with a neural map as an extension, and compare them on the paper's simulations, where the
-counterfactual is known, and on its application, the Card and Krueger (1994) minimum-wage data.
+L2MD course project (NYU Center for Data Science, Fall 2026). Gabriel Abreu, Luis Alejandro Rubiano, Gabe Schulman
+and Yiru Wu.
 
-New here? Read `docs/start_here.md`, then run `notebooks/start_here.ipynb`. Notation and proofs are in the Overleaf
-project (https://www.overleaf.com/project/6af082dabead47cba76f576e); status and decisions are on the project hub in
-Notion.
+Torous, Gunsilius and Rigollet (2024) extend changes-in-changes to multivariate outcomes: the counterfactual
+distribution of the treated group is the image of its pre-period outcomes under the optimal transport map between the
+control group's outcomes before and after the intervention. We study three extensions of their estimator:
 
-## Quickstart
+- **Entropic OT.** The entropic map (Sinkhorn plus barycentric projection; Pooladian and Niles-Weed 2021) in place of
+  the exact OT plan with nearest-neighbour extension, on the paper's simulations, where the counterfactual is known.
+- **Card and Krueger (1994).** The paper's minimum-wage application, with DiD, changes-in-changes per coordinate, and
+  exact and entropic OT.
+- **Learned trend maps for mixed outcomes.** An OT conditional flow given covariates, on four discrete and continuous
+  outcomes (hours, weeks worked, earnings, insurance type) of the 2014 Medicaid expansion in the American Community
+  Survey. A fixed embedding puts the outcomes on one continuous scale and a classifier decodes them back.
 
-Requires [uv](https://docs.astral.sh/uv/). Python and all package versions are pinned by `.python-version` and
-`uv.lock`. Everything runs on a laptop CPU. The `gpu` extra installs CUDA PyTorch for cluster jobs
-(`docs/cluster.md`).
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(`curl -LsSf https://astral.sh/uv/install.sh | sh`). uv installs Python 3.12 and the exact package versions in
+`uv.lock`. Everything on the poster runs on a laptop CPU.
 
 ```bash
-make setup        # uv sync --frozen with CPU PyTorch
+git clone https://github.com/gabeschulman-nyu/ot-causal-transport && cd ot-causal-transport
+make setup        # uv sync --frozen --extra neural: the pinned environment, with CPU PyTorch
 make test         # about 1.5 minutes
-make smoke        # the estimators on synthetic groups, about 3 minutes
+make figures      # redraw every poster figure from the committed results (about a minute)
 make notebook     # the start-here notebook: Card and Krueger plus one simulation
-make data         # optional: every data file at once (about 1.6 GB); scripts otherwise download on first use
 ```
 
-Each results folder records the commit it was run from, and `docs/cluster.md` gives the command behind it and how to
-check a rerun against the committed rows (`scripts/check_reproduction.py`). Its last section gives the steps on the
-course cluster, NYU Cloudburst.
+Without `make`, run `uv sync --frozen --extra neural`, then prefix any command with `uv run --frozen`. The data
+(Card and Krueger, ACS public-use files) download on first use and are checked against pinned SHA-256 hashes;
+`make data` fetches all of them at once (about 1.6 GB). Set `OT_DATA_DIR` to keep them outside the repo.
+
+## Poster figures
+
+`make figures` runs the five Python scripts below. Each reads committed results, so no study needs to be rerun. The
+two schematics need LaTeX or librsvg, and their PDFs are committed.
+
+| Poster figure | Script | Output | Results it reads |
+| --- | --- | --- | --- |
+| DiD and CiC schematics | `scripts/make_baseline_figures.py` | `figures/did_poster.pdf`, `cic_poster.pdf` | none |
+| Causal model diagram | `figures/causal_model_standalone.tex` (pdflatex) | `figures/causal_model.pdf` | none |
+| Synthetic bivariate draw | `scripts/make_multivariate_response.py` | `figures/multivariate_response.pdf` | `results/bivariate_poster` |
+| Card and Krueger effects | `scripts/card_krueger_violins.py` | `figures/Card_Krueger_results.pdf` | `results/card_krueger` |
+| Simulation results | `scripts/summary_figure.py` | `results/summary_figure.png` (top row) | `results/torous_sims` |
+| ACS method schematic | `docs/mixed_outcomes_method.svg` (`rsvg-convert -f pdf`) | `figures/acs_method.pdf` | none |
+| ACS results | `scripts/acs_poster_figure.py` | `figures/acs_results.pdf` | `results/acs_mixed` |
+
+To rerun a study itself, `docs/cluster.md` gives the command behind every folder in `results/`, and
+`scripts/check_reproduction.py` compares a rerun with the committed rows. Each folder records the git commit and
+package versions it was run with in `run_metadata*.json`.
+
+## Where to start
+
+- `docs/start_here.md`: the setting, the estimators and the code, on one page.
+- `notebooks/start_here.ipynb`: the simulations and Card and Krueger, small, in a few minutes.
+- `docs/results.md`: every study with its numbers.
+- `docs/mixed_outcomes.md`: the ACS method for mixed outcomes and its results.
 
 ## Estimators
 
@@ -39,52 +70,25 @@ course cluster, NYU Cloudburst.
 - Sinkhorn map: the entropic map with the source-self correction (Pooladian, Cuturi and Niles-Weed 2022);
 - Monge-gap map: a neural map fit with the Monge-gap penalty (Uscidda and Cuturi 2023).
 
-`src/ottransport/mixed.py`: changes-in-changes for several outcomes at once, some of them discrete. A fixed
-embedding puts ordered levels, amounts and unordered categories on one continuous scale, an OT conditional flow given
-each row's covariates moves the embedded outcomes, and a classifier decodes them back to valid outcomes. Applied to
-four outcomes of the ACS Medicaid-expansion sample; method and results in `docs/mixed_outcomes.md`.
-
-`src/ottransport/gp.py`: GP-smoothed OT and a paired GP (see Gaussian processes below).
-
-## Results
-
-`docs/results.md` summarizes every study. The entropic regularization study (`scripts/entropic_study.py`: ε chosen
-on held-out control periods, the Sinkhorn map, subsampling against bootstrap intervals) has no results yet.
-
-Earlier code and results are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`, under the
-git tags `archive/early-studies` (ACTG 175 benchmark, matching costs, couplings) and `archive/six-datasets`
-(changes-in-changes across groups on ACTG 175, Project STAR, Kang, Many Labs 1, Parse and Tahoe-100M). The
-Tahoe-100M work continues in `gabeschulman-nyu/tahoe-cic-flow`.
-
-## Gaussian processes
-
-`src/ottransport/gp.py` adds two methods. GP-smoothed OT regresses the exact OT displacements of the controls on
-their period-0 outcomes with a GP and applies the fitted displacement to the target. Paired GP predicts each
-Pennsylvania store's wave-2 outcomes from its wave-1 outcomes (a supervised regression on the panel, which the OT
-methods do not use). `scripts/gp_runs.py` reruns the comparison behind `results/gp_runs.csv.gz` from one commit, and
-`scripts/plot_gp_results.py` draws the two figures from it; results are in `docs/results.md`.
-
-![Synthetic GP comparison](results/gp_comparison.png)
-
-![Card and Krueger GP comparison](results/gp_card_krueger.png)
+`src/ottransport/flow.py` and `mixed.py`: the OT conditional flow, and its version for several discrete and
+continuous outcomes (`docs/mixed_outcomes.md`). `src/ottransport/gp.py`: GP-smoothed OT and a paired GP
+(`docs/results.md`).
 
 ## Layout
 
 ```
-src/ottransport/   cic.py (estimators, W2), sinkhorn.py (entropic and Sinkhorn maps at scale), monge_gap.py (neural
-                   map), flow.py (OT conditional flow), mixed.py (mixed outcomes), gp.py (GP-smoothed OT), data.py
-                   and acs.py (Card and Krueger, ACS)
-scripts/           torous_sims.py, card_krueger.py, condot_*.py, acs_*.py, gp_runs.py, entropic_study.py,
-                   demo_synthetic.py
+src/ottransport/   estimators (cic.py, sinkhorn.py, monge_gap.py, flow.py, mixed.py, gp.py) and data (data.py, acs.py)
+scripts/           one script per study (torous_sims, card_krueger, acs_*, condot_*, gp_runs, entropic_study) and
+                   the poster figures
+figures/           poster figures and their LaTeX blocks (figures/README.md)
+results/           one folder per study, each with run_metadata*.json
+docs/              start_here.md, results.md, mixed_outcomes.md, condot.md, cluster.md
 notebooks/         start_here.ipynb
 slurm/             run.sbatch (any script, single job or array) and smoke.sbatch (reproducibility check)
-results/           one folder per study, each with run_metadata*.json recording the git commit
-docs/              start_here.md, results.md, condot.md, mixed_outcomes.md, cluster.md
+tests/             pytest suite (make test); GitHub Actions runs it on every push
 ```
 
 ## Data policy
 
 Open data only. ACS person records for 2011, 2013 and 2015 come from the Census Bureau's public-use files, and the
-Card and Krueger file is public on David Card's website. Scripts download them on first use, or `make data`
-downloads all of them (about 1.6 GB); every file is checked against a pinned SHA-256. Set `OT_DATA_DIR` to keep the
-data outside the repo. Credentialed data, such as MIMIC through PhysioNet, never enter the repo or its results.
+Card and Krueger file is public on David Card's website. No credentialed data enter the repo or its results.

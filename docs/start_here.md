@@ -1,7 +1,6 @@
 # Start here
 
-A one-page orientation for the group. Notation and proofs are in the Overleaf project; status and decisions are on
-the Notion hub.
+A one-page orientation to the project: the question, the estimators, the data and the code.
 
 ## The question
 
@@ -91,6 +90,7 @@ scripts/acs_*.py               the ACS application (design, cic, holdout, bounds
 scripts/gp_runs.py             GP-smoothed OT against the exact and entropic maps
 scripts/entropic_study.py      choosing eps on held-out controls, the Sinkhorn map at scale, and intervals
 scripts/demo_synthetic.py      a small synthetic check (make smoke)
+scripts/acs_poster_figure.py   the poster figures, with the other scripts in figures/README.md (make figures)
 notebooks/start_here.ipynb     the simulations and Card and Krueger, small, in a few minutes on a laptop
 ```
 
@@ -108,6 +108,7 @@ def my_estimator(c: Ctx):
 make setup     # uv sync with CPU PyTorch (the gpu extra has CUDA PyTorch; docs/cluster.md)
 make test      # about 1.5 minutes
 make smoke     # the synthetic demo, about 3 minutes
+make figures   # redraw the poster figures from the committed results
 make notebook  # the start-here notebook
 ```
 
