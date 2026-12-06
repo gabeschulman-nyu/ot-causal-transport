@@ -1,0 +1,8 @@
+{
+ "git_commit": "31649cb287c2cfa2dd327b2a3ea8b246d2286b14",
+ "n_pa": 76,
+ "n_nj": 315,
+ "n_nj_overlap": 54,
+ "pa_transport_cost": 36.84859764542935,
+ "assumption": "PA and NJ share untreated transition probabilities conditional on wave-1 employment."
+}

@@ -1,0 +1,7 @@
+{
+ "git_commit": "31649cb287c2cfa2dd327b2a3ea8b246d2286b14",
+ "n_pa": 76,
+ "cost": "squared Euclidean on wave-centered employment",
+ "observed_cost": 321.63807132963996,
+ "ot_cost": 36.84859764542935
+}

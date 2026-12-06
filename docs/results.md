@@ -110,9 +110,12 @@ within Pennsylvania.
 | entropic, ε 0.3 | 2.48 (1.29, 3.67) | -2.07 (-3.48, -0.67) | |
 | Monge-gap map | 2.61 | -1.55 | |
 
-The replication matches the paper for DiD and comes within 0.06 for the other two; the exact OT gap likely comes
-from ties in the integer employment counts. All intervals overlap. On these data the choice of estimator does not
-change the conclusion of more full-time and fewer part-time employees in New Jersey.
+The replication matches the paper for DiD and comes within 0.06 for the other two; the exact OT gap is the size of the
+spread across tied optimal plans of the integer employment counts. All intervals overlap. On these data the choice of
+estimator does not change the conclusion of more full-time and fewer part-time employees in New Jersey.
+
+Further experiments (extended outcomes, ties in the exact plan, observed against OT-matched Pennsylvania changes)
+are in `docs/card_krueger_experiments.md`.
 
 ## ACS: Medicaid expansion design
 
