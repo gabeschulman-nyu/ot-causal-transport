@@ -1,0 +1,18 @@
+{
+ "git_commit": "31649cb287c2cfa2dd327b2a3ea8b246d2286b14",
+ "n_stores": 332,
+ "n_pa": 63,
+ "n_nj": 269,
+ "block": 300,
+ "reps": 50,
+ "eps_scale": 6.4948673617500585,
+ "outcomes": [
+  "ft",
+  "pt",
+  "wage",
+  "soda",
+  "entree",
+  "hours"
+ ],
+ "standardized": true
+}

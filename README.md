@@ -58,6 +58,8 @@ package versions it was run with in `run_metadata*.json`.
 - `notebooks/start_here.ipynb`: the simulations and Card and Krueger, small, in a few minutes.
 - `docs/results.md`: every study with its numbers.
 - `docs/mixed_outcomes.md`: the ACS method for mixed outcomes and its results.
+- `docs/card_krueger_experiments.md`: further Card and Krueger experiments (extended outcomes, ties, the PA
+  coupling).
 
 ## Estimators
 

@@ -1,51 +1,61 @@
-# Card and Krueger experiments
+# Card and Krueger: further experiments
 
-## Reproduce
-
-Run from the repository root on `ck-outcomes`. The loader downloads and verifies `njmin.zip`. For a local copy, set `OT_DATA_DIR` to the directory containing `card_krueger/njmin.zip`.
+Yiru Wu's extensions of the Card and Krueger application (`scripts/card_krueger.py`). Each takes about a minute on a
+laptop and writes to its own folder under `results/`, with the git commit in `run_metadata.json`.
 
 ```bash
-make setup
-uv run --frozen --extra neural python scripts/card_krueger.py --extended-outcomes --reps 50 --neural --out results/smoke/ck_extended
-uv run --frozen python scripts/card_krueger.py --check-ties 50 --out results/smoke/ck_ties
-uv run --frozen python scripts/card_krueger.py --discrete-bounds --out results/smoke/ck_bounds
-uv run --frozen python scripts/card_krueger.py --compare-pa --out results/smoke/ck_pa
+uv run --frozen --extra neural python scripts/card_krueger.py --extended-outcomes --reps 50 --neural
+uv run --frozen python scripts/card_krueger.py --check-ties 50
+uv run --frozen python scripts/card_krueger.py --discrete-bounds
+uv run --frozen python scripts/card_krueger.py --compare-pa
 ```
-
-Runs used Python 3.11 and POT `0.9.7.post1`. Settings are in `run_metadata.json`.
 
 ## 1. Extended outcomes
 
-The sample has 63 Pennsylvania (PA) and 269 New Jersey (NJ) stores. The first six numeric columns give NJ average treatment effects (ATT) in original units. PA error is the mean leave-one-out Euclidean distance on six outcomes scaled by PA training standard deviations.
+`results/card_krueger_extended`. The outcome vector adds the starting wage, soda and entree prices and daily opening
+hours to full- and part-time employment. Stores missing any of the six outcomes are dropped, which leaves 63
+Pennsylvania (PA) and 269 New Jersey (NJ) stores. Distances use outcomes scaled by the PA standard deviations, and
+effects on NJ (ATT) are in the original units. The PA error is the mean leave-one-out distance on the six scaled
+outcomes.
 
-| Method | Full-time | Part-time | Starting wage ($/hour) | Soda price ($) | Entree price ($) | Opening hours/day | PA leave-one-out error |
+| Method | Full-time | Part-time | Starting wage ($/hour) | Soda ($) | Entree ($) | Opening hours/day | PA leave-one-out error |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| DiD | +3.200 | −1.450 | +0.518 | −0.008 | +0.112 | −0.121 | 2.195 |
-| Exact OT | +3.569 | −1.656 | +0.537 | +0.051 | +0.208 | +0.345 | 2.303 |
-| Entropic OT (relative ε 0.03) | +3.184 | −3.817 | +0.560 | +0.043 | +0.167 | −0.070 | 2.029 |
+| DiD | +3.20 | −1.45 | +0.518 | −0.008 | +0.112 | −0.12 | 2.19 |
+| Exact OT | +3.57 | −1.66 | +0.537 | +0.051 | +0.208 | +0.34 | 2.30 |
+| Entropic OT (ε 0.03) | +3.18 | −3.82 | +0.560 | +0.043 | +0.167 | −0.07 | 2.03 |
 
-Added outcome definitions, filtering, and PA-scaled fits. Full results are in `results.csv`. [Outcome definitions](../scripts/card_krueger.py#L39-L43) · [Runner](../scripts/card_krueger.py#L282-L315)
+`results.csv` has every method, with subsampling intervals from 50 replications.
 
-## 2. Discrete employment and optimal-plan sensitivity
+## 2. Ties in the exact plan
 
-All 50 PA wave-2 shuffles have the same exact OT cost of 36.849. The bounds use exact baseline overlap and assume PA and NJ share untreated transitions within each baseline employment state.
+`results/card_krueger_ties` and `results/card_krueger_discrete_bounds`. Employment counts are integers, so the exact
+OT problem on PA has many optimal plans. Reordering the PA wave-2 rows 50 times leaves the optimal cost at 36.849 but
+moves the NJ effect estimates. The bounds take every optimal plan, restricted to the 54 NJ stores whose wave-1
+employment also appears in PA, and assume that PA and NJ share untreated transitions within each wave-1 employment
+state.
 
-| NJ ATT (employees/store) | 50 shuffles, 315 NJ stores with nearest-neighbor prediction | All optimal plans, 54 NJ stores with exact overlap |
+| NJ ATT (employees per store) | 50 reorderings, 315 NJ stores (nearest-neighbour extension) | All optimal plans, 54 NJ stores |
 | --- | ---: | ---: |
-| Full-time | +2.998 to +3.049 | +2.579 to +2.838 |
-| Part-time | −1.898 to −1.711 | −3.167 to −3.111 |
+| Full-time | +3.00 to +3.05 | +2.58 to +2.84 |
+| Part-time | −1.90 to −1.71 | −3.17 to −3.11 |
 
-Added `check_ot_ties` and `discrete_bounds`. Outputs are `tie_diagnostic.csv` and `discrete_bounds.csv`. [Code](../scripts/card_krueger.py#L166-L232)
+The reorderings move the full-time effect by 0.05 and the part-time effect by 0.19, as much as the gap between our
+exact OT estimate (3.01, −1.77) and Table 2 of Torous et al. (3.07, −1.79).
 
 ## 3. Observed and OT-matched PA changes
 
-The plot compares observed and OT-matched wave-2 minus wave-1 counts for 76 PA stores. Mean absolute changes are 8.97 full-time and 9.31 part-time employees for observed pairs, versus 2.93 and 2.70 for OT. Mean centered squared costs are 321.638 and 36.849, respectively.
+`results/card_krueger_pa`. Within PA each store's own wave-2 outcome is observed, so the OT coupling can be compared
+with the true same-store pairing. Over the 76 PA stores, the mean absolute change is 8.97 full-time and 9.31
+part-time employees for observed pairs against 2.93 and 2.70 for the OT pairs, and the mean centered squared cost is
+321.6 against 36.8. Real stores change about three times as much between waves as the OT pairs imply (`pa_transitions.png`).
 
-Both predictors hold out the same store's two waves per fold. Errors are in employees per store.
+Leave-one-store-out prediction of PA wave 2 (employees per store):
 
 | Predictor | Full-time MAE | Full-time RMSE | Part-time MAE | Part-time RMSE |
 | --- | ---: | ---: | ---: | ---: |
-| Exact OT | 8.54 | 12.09 | 10.18 | 13.35 |
+| Exact OT | 8.57 | 12.09 | 10.30 | 13.42 |
 | Paired linear regression | 6.15 | 8.46 | 7.44 | 9.96 |
 
-Shared the leave-one-out loop and added paired regression and the transition plot. Outputs are `pa_transitions.csv`, `pa_transitions.png`, and `pa_loo_errors.csv`. [Code](../scripts/card_krueger.py#L89-L163)
+The paired regression uses the panel, which the OT methods do not, and it predicts better. The effect on the treated
+depends on the coupling only through the map applied to NJ, so a poor same-store coupling does not by itself bias
+the effect.

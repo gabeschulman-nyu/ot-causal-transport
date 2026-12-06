@@ -80,6 +80,16 @@ sbatch --cpus-per-task=4 --mem=16G --time=04:00:00 slurm/run.sbatch scripts/card
 uv run python scripts/summary_figure.py      # results/summary_figure.png, from torous_sims and card_krueger
 ```
 
+**`card_krueger_extended`, `card_krueger_ties`, `card_krueger_discrete_bounds`, `card_krueger_pa`**: the experiments
+in `docs/card_krueger_experiments.md`; about a minute each on a laptop.
+
+```bash
+uv run --frozen --extra neural python scripts/card_krueger.py --extended-outcomes --reps 50 --neural
+uv run --frozen python scripts/card_krueger.py --check-ties 50
+uv run --frozen python scripts/card_krueger.py --discrete-bounds
+uv run --frozen python scripts/card_krueger.py --compare-pa
+```
+
 **`gp_runs.csv.gz`**: GP-smoothed OT and paired GP against exact and entropic OT (simulations, Card and Krueger);
 under 10 minutes per task. Reads `results/card_krueger`.
 
