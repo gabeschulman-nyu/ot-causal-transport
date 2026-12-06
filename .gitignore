@@ -9,3 +9,5 @@ results/smoke/
 .DS_Store
 slurm/*.out
 results/entropic_study/*/tasks/
+CLAUDE.md
+.claude/
