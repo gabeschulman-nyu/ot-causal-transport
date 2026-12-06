@@ -45,9 +45,9 @@ exact OT estimate (3.01, −1.77) and Table 2 of Torous et al. (3.07, −1.79).
 ## 3. Observed and OT-matched PA changes
 
 `results/card_krueger_pa`. Within PA each store's own wave-2 outcome is observed, so the OT coupling can be compared
-with the true same-store pairing. Over the 76 PA stores, the mean absolute change is 8.97 full-time and 9.31
-part-time employees for observed pairs against 2.93 and 2.70 for the OT pairs, and the mean centered squared cost is
-321.6 against 36.8. Real stores change about three times as much between waves as the OT pairs imply (`pa_transitions.png`).
+with the true same-store pairing. Over the 76 PA stores, the mean absolute change is 8.97 full-time and 9.31 part-time
+employees for observed pairs against 2.93 and 2.70 for the OT pairs, and the mean centered squared cost is 321.6 against
+36.8. Real stores change about three times as much between waves as the OT pairs imply (`pa_transitions.png`).
 
 Leave-one-store-out prediction of PA wave 2 (employees per store):
 
