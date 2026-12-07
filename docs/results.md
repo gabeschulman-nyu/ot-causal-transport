@@ -5,12 +5,12 @@ the command behind it.
 
 ## Simulations of Torous et al.
 
-`results/torous_sims` (180 runs at commit 97b2d1b of the archived repository, whose simulation and estimator code
-is identical to `main` here). Three designs, 20 runs each, n = 3,000 per sample: the bivariate design of Torous et
-al. (App. C.1), their convex design at d = 2, 10, 20, 50 and 100 (App. C.2), and a shifted version of the convex
-design in which the treated latents are Beta(3, 2), so treated units sit where controls are sparse. `summary.csv`
-has means and medians per design, dimension and method; `results.csv.gz` has every run. Scores: eCDF MAD (the
-paper's score), W2 to the true counterfactual divided by the W2 between two halves of the true sample ("W2 /
+`results/torous_sims` (180 runs at commit 97b2d1b of the earlier, private repository, whose simulation and estimator
+code is identical to the first commit here, 0d47db4). Three designs, 20 runs each, n = 3,000 per sample: the bivariate
+design of Torous et al. (App. C.1), their convex design at d = 2, 10, 20, 50 and 100 (App. C.2), and a shifted version
+of the convex design in which the treated latents are Beta(3, 2), so treated units sit where controls are sparse.
+`summary.csv` has means and medians per design, dimension and method; `results.csv.gz` has every run. Scores: eCDF MAD
+(the paper's score), W2 to the true counterfactual divided by the W2 between two halves of the true sample ("W2 /
 floor"), and unit-level error. Medians of W2 / floor:
 
 | Design | d | DiD | CiC per coordinate | exact OT map | entropic, ε 0.01 | entropic, ε 0.1 | Monge-gap map |
@@ -343,7 +343,7 @@ map. Scores are W2 to the true counterfactual sample over a split-half floor (1.
 - Fit times varied by a factor of up to 40 across CPU nodes for the same task, so the run times in
   `results.csv.gz` do not compare methods.
 
-## GP-smoothed OT (Gabriel)
+## GP-smoothed OT
 
 `results/gp_runs.csv.gz` (commit cb14302; 20 seeds per setting; Card and Krueger baselines from
 `results/card_krueger`). GP-smoothed OT fits independent RBF GPs (length scale 1 sd of the inputs, noise 0.1,
@@ -371,7 +371,7 @@ the Card and Krueger estimates against Table 2 of Torous et al.
 
 ## Earlier studies
 
-Code and results of earlier studies are in the read-only repository `gabeschulman-nyu/ot-causal-transport-archive`,
+Code and results of earlier studies are in a private repository (`gabeschulman-nyu/ot-causal-transport-archive`),
 under the git tags `archive/early-studies` and `archive/six-datasets`. Their exact OT maps and W2 values used POT's
 default cap of 100,000 network simplex iterations, which stops short of the optimum at a few thousand points per
 side; `cic.exact_plan` now raises the cap and checks optimality.

@@ -55,8 +55,9 @@ uv run python scripts/check_reproduction.py $SCRATCH/check/rows_000.csv results/
 ```
 
 Reruns match the committed rows to rounding, on CPU or GPU, except exact OT maps on tied outcomes (within the
-ACS cells, and Card and Krueger's employee counts), which can pick a different optimal plan on another machine and
-move a few statistics in the third decimal.
+ACS cells, and Card and Krueger's employee counts), which can pick a different optimal plan on another machine. The
+largest such change is the Pennsylvania leave-one-out error of the exact OT map in `results/card_krueger`: 14.44 on
+a rerun against 14.32 committed. `docs/card_krueger_experiments.md` measures how far tied plans move the estimates.
 
 ## Reproducing each result folder
 
