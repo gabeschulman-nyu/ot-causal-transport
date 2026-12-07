@@ -49,7 +49,7 @@ $$\min_\theta \; E_x\Big[\int \varphi_\theta(y; x)\, dP^{0}_x(y) + \int \varphi^
 with the convex conjugate $\varphi^*_\theta(z; x) = \sup_y \{\langle y, z \rangle - \varphi_\theta(y; x)\}$
 computed by an inner optimization or a second network. Each condition needs samples from both periods. With
 discrete cells that holds. With a continuous $x$, each $x$ value appears once, and the objective on samples is
-unbounded below (the hub records this for the semi-dual with a covariate context), so continuous covariates need
+unbounded below (as for the semi-dual with a covariate context), so continuous covariates need
 pairing or smoothing across nearby $x$. Adding the group, $\varphi_\theta(y; x, g)$ fits $k_x$ ($g = C$) and
 $k^{(1)}_x$ ($g = T$) in one network.
 
